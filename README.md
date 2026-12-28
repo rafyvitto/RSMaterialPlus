@@ -115,4 +115,4 @@ Each project above keeps its own license. Please see the linked repositories for
 
 ## Status
 
-This is a personal project in active development. Issues, testing feedback, and pull requests are welcome.
+This is a personal project in active development. Issues, testing feedback, and pull requests are welcome. See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
