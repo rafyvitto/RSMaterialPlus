@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512" role="img" aria-label="RS Material+ Deep Cookie icon">
+  <defs>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="108" height="108" rx="24"/>
+    </clipPath>
+    <linearGradient id="fillGrad" x1="12" y1="6" x2="89" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E68EEB"/>
+      <stop offset="50%" stop-color="#A69EF5"/>
+      <stop offset="100%" stop-color="#56D4FA"/>
+    </linearGradient>
+    <linearGradient id="strokeGrad" x1="12" y1="6" x2="89" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6AF7"/>
+      <stop offset="50%" stop-color="#9F92FA"/>
+      <stop offset="100%" stop-color="#02D4FE"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <!-- Deep Cookie violet backdrop -->
+    <rect width="108" height="108" fill="#211A36"/>
+
+    <!-- Scaled 1.45x around center (54,54) to match Android adaptive icon crop -->
+    <g transform="translate(54,54) scale(1.45) translate(-54,-54)">
+      <!-- Cookie9Sided tonal seat -->
+      <path fill="#352B56" d="M49.97,27.75 C52.37,26.00 55.63,26.00 58.03,27.75 L60.47,29.54 C61.72,30.46 63.21,31.01 64.77,31.11 L67.79,31.30 C70.75,31.50 73.25,33.59 73.96,36.48 L74.68,39.42 C75.05,40.93 75.84,42.31 76.96,43.38 L79.15,45.48 C81.30,47.53 81.86,50.74 80.55,53.41 L79.21,56.12 C78.52,57.52 78.25,59.08 78.41,60.63 L78.74,63.64 C79.07,66.59 77.44,69.41 74.72,70.61 L71.95,71.83 C70.52,72.46 69.31,73.48 68.44,74.77 L66.76,77.29 C65.11,79.76 62.05,80.87 59.19,80.04 L56.29,79.19 C54.79,78.76 53.21,78.76 51.71,79.19 L48.81,80.04 C45.95,80.87 42.89,79.76 41.24,77.29 L39.56,74.77 C38.69,73.48 37.48,72.46 36.05,71.83 L33.28,70.61 C30.56,69.41 28.93,66.59 29.26,63.64 L29.59,60.63 C29.75,59.08 29.48,57.52 28.79,56.12 L27.45,53.41 C26.14,50.74 26.70,47.53 28.85,45.48 L31.04,43.38 C32.16,42.31 32.95,40.93 33.32,39.42 L34.04,36.48 C34.75,33.59 37.25,31.50 40.21,31.30 L43.23,31.11 C44.79,31.01 46.28,30.46 47.53,29.54 Z"/>
+
+      <!-- Smartphone + Support Headset + Circled "i" -->
+      <g transform="translate(31.8,32.0) scale(0.44)">
+        <path fill="url(#fillGrad)" fill-opacity="0.20" d="M19,6 L61,6 Q68,6 68,13 L68,87 Q68,94 61,94 L19,94 Q12,94 12,87 L12,13 Q12,6 19,6 Z"/>
+        <path fill="none" stroke="url(#strokeGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" d="M68,21 L68,13 Q68,6 61,6 L19,6 Q12,6 12,13 L12,87 Q12,94 19,94 L61,94 Q68,94 68,87 L68,82"/>
+        <path fill="none" stroke="url(#fillGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M61,20 L61,18 L19,18 L19,80 L61,80"/>
+        <path fill="none" stroke="url(#strokeGrad)" stroke-width="3.2" stroke-linecap="round" d="M35,12 L45,12"/>
+        <circle cx="40" cy="87" r="3.6" fill="none" stroke="url(#strokeGrad)" stroke-width="3.2"/>
+
+        <!-- Circled "i" medallion -->
+        <circle cx="60" cy="49.5" r="14.8" fill="url(#fillGrad)" stroke="url(#strokeGrad)" stroke-width="2.6"/>
+        <circle cx="60" cy="41.6" r="2.5" fill="#211A36"/>
+        <line x1="60" y1="48.0" x2="60" y2="57.8" stroke="#211A36" stroke-width="4.4" stroke-linecap="round"/>
+
+        <!-- Headset headband, earcups, and boom mic -->
+        <path fill="none" stroke="url(#strokeGrad)" stroke-width="4.4" stroke-linecap="round" d="M36,51 A24,24 0 1 1 84,51"/>
+        <path fill="url(#strokeGrad)" d="M35,51.5 L38.8,51.5 L38.8,66.5 L35,66.5 Q30,66.5 30,61.5 L30,56.5 Q30,51.5 35,51.5 Z M81.2,51.5 L85,51.5 Q90,51.5 90,56.5 L90,61.5 Q90,66.5 85,66.5 L81.2,66.5 Z"/>
+        <circle cx="62.5" cy="75.5" r="3.4" fill="url(#strokeGrad)"/>
+        <path fill="none" stroke="url(#strokeGrad)" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" d="M83.5,65.5 L79,72.5 L64,75.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

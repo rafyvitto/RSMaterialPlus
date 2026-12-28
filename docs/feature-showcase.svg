@@ -1,0 +1,543 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-label="RS Material+ animated feature showcase">
+  <defs>
+    <!-- Deep Cookie / Aurora Background Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#130E22"/>
+      <stop offset="52%" stop-color="#1A1430"/>
+      <stop offset="100%" stop-color="#111C2D"/>
+    </linearGradient>
+
+    <radialGradient id="glowLeft" cx="18%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#FF6AF7" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#FF6AF7" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowRight" cx="80%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="#02D4FE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#02D4FE" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="auroraGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF6AF7"/>
+      <stop offset="50%" stop-color="#9F92FA"/>
+      <stop offset="100%" stop-color="#02D4FE"/>
+    </linearGradient>
+
+    <linearGradient id="auroraDiag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6AF7"/>
+      <stop offset="50%" stop-color="#9F92FA"/>
+      <stop offset="100%" stop-color="#02D4FE"/>
+    </linearGradient>
+
+    <linearGradient id="heroCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#352B56"/>
+      <stop offset="100%" stop-color="#222C4A"/>
+    </linearGradient>
+
+    <linearGradient id="phoneBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#342D4F"/>
+      <stop offset="100%" stop-color="#161426"/>
+    </linearGradient>
+
+    <linearGradient id="screenBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161126"/>
+      <stop offset="100%" stop-color="#192136"/>
+    </linearGradient>
+
+    <linearGradient id="frostedCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <linearGradient id="glassSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#93C5FD" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+
+    <linearGradient id="remoteWallpaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2A1F4D"/>
+      <stop offset="55%" stop-color="#1B2A4A"/>
+      <stop offset="100%" stop-color="#103647"/>
+    </linearGradient>
+
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1000" height="500" rx="24"/>
+    </clipPath>
+
+    <clipPath id="phoneScreenClip">
+      <rect x="614" y="42" width="276" height="412" rx="28"/>
+    </clipPath>
+
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+  </defs>
+
+  <style>
+    .font-ui {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    /* 20s total cycle = 4s per scene (5 scenes) */
+    @keyframes scene1Anim {
+      0%, 17%   { opacity: 1; transform: translateY(0px); }
+      20%, 97%  { opacity: 0; transform: translateY(-10px); }
+      100%      { opacity: 1; transform: translateY(0px); }
+    }
+    @keyframes scene2Anim {
+      0%, 17%   { opacity: 0; transform: translateY(10px); }
+      20%, 37%  { opacity: 1; transform: translateY(0px); }
+      40%, 100% { opacity: 0; transform: translateY(-10px); }
+    }
+    @keyframes scene3Anim {
+      0%, 37%   { opacity: 0; transform: translateY(10px); }
+      40%, 57%  { opacity: 1; transform: translateY(0px); }
+      60%, 100% { opacity: 0; transform: translateY(-10px); }
+    }
+    @keyframes scene4Anim {
+      0%, 57%   { opacity: 0; transform: translateY(10px); }
+      60%, 77%  { opacity: 1; transform: translateY(0px); }
+      80%, 100% { opacity: 0; transform: translateY(-10px); }
+    }
+    @keyframes scene5Anim {
+      0%, 77%   { opacity: 0; transform: translateY(10px); }
+      80%, 97%  { opacity: 1; transform: translateY(0px); }
+      100%      { opacity: 0; transform: translateY(-10px); }
+    }
+
+    .s1 { animation: scene1Anim 20s ease-in-out infinite; }
+    .s2 { animation: scene2Anim 20s ease-in-out infinite; }
+    .s3 { animation: scene3Anim 20s ease-in-out infinite; }
+    .s4 { animation: scene4Anim 20s ease-in-out infinite; }
+    .s5 { animation: scene5Anim 20s ease-in-out infinite; }
+
+    /* Progress Dots */
+    @keyframes dot1 { 0%,17%{fill:#FF6AF7;opacity:1} 20%,97%{fill:#475569;opacity:0.45} 100%{fill:#FF6AF7;opacity:1} }
+    @keyframes dot2 { 0%,17%{fill:#475569;opacity:0.45} 20%,37%{fill:#9F92FA;opacity:1} 40%,100%{fill:#475569;opacity:0.45} }
+    @keyframes dot3 { 0%,37%{fill:#475569;opacity:0.45} 40%,57%{fill:#02D4FE;opacity:1} 60%,100%{fill:#475569;opacity:0.45} }
+    @keyframes dot4 { 0%,57%{fill:#475569;opacity:0.45} 60%,77%{fill:#34D399;opacity:1} 80%,100%{fill:#475569;opacity:0.45} }
+    @keyframes dot5 { 0%,77%{fill:#475569;opacity:0.45} 80%,97%{fill:#FF6AF7;opacity:1} 100%{fill:#475569;opacity:0.45} }
+
+    .d1 { animation: dot1 20s linear infinite; }
+    .d2 { animation: dot2 20s linear infinite; }
+    .d3 { animation: dot3 20s linear infinite; }
+    .d4 { animation: dot4 20s linear infinite; }
+    .d5 { animation: dot5 20s linear infinite; }
+
+    @keyframes barSweep {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    .bar-fill {
+      transform-origin: 48px 432px;
+      animation: barSweep 4s linear infinite;
+    }
+
+    @keyframes navPillMove {
+      0%, 17%   { transform: translateX(0px); }
+      20%, 37%  { transform: translateX(80px); }
+      40%, 77%  { transform: translateX(80px); }
+      80%, 97%  { transform: translateX(160px); }
+      100%      { transform: translateX(0px); }
+    }
+    .nav-active-pill {
+      animation: navPillMove 20s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .pulse-cta {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+
+    @keyframes touchRipple {
+      0%   { transform: scale(0.6); opacity: 0.9; }
+      65%  { transform: scale(1.7); opacity: 0.15; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .touch-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: touchRipple 1.8s ease-out infinite;
+    }
+
+    @keyframes cursorGlide {
+      0%, 100% { transform: translate(0px, 0px); }
+      45%      { transform: translate(58px, -36px); }
+      75%      { transform: translate(24px, 28px); }
+    }
+    .touch-pointer {
+      animation: cursorGlide 3.6s ease-in-out infinite;
+    }
+
+    @keyframes sheenSlide {
+      0%   { transform: translateX(-60px) skewX(-18deg); opacity: 0; }
+      35%  { opacity: 0.55; }
+      100% { transform: translateX(240px) skewX(-18deg); opacity: 0; }
+    }
+    .glass-sheen-anim {
+      animation: sheenSlide 3.2s ease-in-out infinite;
+    }
+
+    @keyframes signalFlow {
+      0%   { stroke-dashoffset: 36; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: signalFlow 1.2s linear infinite;
+    }
+  </style>
+
+  <!-- Root Card -->
+  <g clip-path="url(#cardClip)">
+    <rect width="1000" height="500" fill="url(#bgGrad)"/>
+    <rect width="1000" height="500" fill="url(#glowLeft)"/>
+    <rect width="1000" height="500" fill="url(#glowRight)"/>
+
+    <!-- Subtle Decorative Grid Dots -->
+    <g fill="#FFFFFF" fill-opacity="0.045">
+      <circle cx="40" cy="40" r="1.5"/><circle cx="70" cy="40" r="1.5"/><circle cx="100" cy="40" r="1.5"/>
+      <circle cx="40" cy="70" r="1.5"/><circle cx="70" cy="70" r="1.5"/><circle cx="100" cy="70" r="1.5"/>
+      <circle cx="920" cy="420" r="1.5"/><circle cx="950" cy="420" r="1.5"/><circle cx="950" cy="450" r="1.5"/>
+    </g>
+
+    <!-- ================= LEFT PANEL: BRANDING & FEATURE SPOTLIGHT ================= -->
+    <g class="font-ui">
+      <!-- App Pill Badge -->
+      <rect x="48" y="42" width="166" height="30" rx="15" fill="#231B3C" stroke="#473A6E" stroke-width="1"/>
+      <circle cx="66" cy="57" r="6" fill="url(#auroraGrad)"/>
+      <text x="80" y="62" fill="#F8FAFC" font-size="12.5" font-weight="700" letter-spacing="0.2">RS Material+</text>
+
+      <text x="226" y="62" fill="#94A3B8" font-size="12.5" font-weight="500">RustDesk Protocol • Material 3 Expressive</text>
+
+      <!-- Scene 1 Left Copy -->
+      <g class="s1">
+        <text x="48" y="120" fill="#FF6AF7" font-size="13" font-weight="700" letter-spacing="1.2">01 • INSTANT HOST SHARING</text>
+        <text x="48" y="160" fill="#F8FAFC" font-size="30" font-weight="800">Share Your ID &amp;</text>
+        <text x="48" y="196" fill="#F8FAFC" font-size="30" font-weight="800">One-Time Password</text>
+        <text x="48" y="234" fill="#CBD5E1" font-size="15">Hand over a 9-digit RustDesk ID and rotating code</text>
+        <text x="48" y="256" fill="#CBD5E1" font-size="15">to receive full remote assistance in seconds.</text>
+
+        <g transform="translate(48, 286)">
+          <rect x="0" y="0" width="162" height="30" rx="15" fill="#2A2047" stroke="#FF6AF7" stroke-opacity="0.45"/>
+          <text x="16" y="20" fill="#F5D0FE" font-size="12" font-weight="600">One-time / Permanent</text>
+          <rect x="174" y="0" width="154" height="30" rx="15" fill="#1D2B45" stroke="#02D4FE" stroke-opacity="0.45"/>
+          <text x="190" y="20" fill="#BAE6FD" font-size="12" font-weight="600">Allow / Decline Prompt</text>
+          <rect x="0" y="42" width="188" height="30" rx="15" fill="#1D323A" stroke="#34D399" stroke-opacity="0.45"/>
+          <text x="16" y="62" fill="#A7F3D0" font-size="12" font-weight="600">E2E NaCl Curve25519</text>
+        </g>
+      </g>
+
+      <!-- Scene 2 Left Copy -->
+      <g class="s2">
+        <text x="48" y="120" fill="#A78BFA" font-size="13" font-weight="700" letter-spacing="1.2">02 • CONNECT &amp; DIRECT LAN</text>
+        <text x="48" y="160" fill="#F8FAFC" font-size="30" font-weight="800">Public, Self-Hosted</text>
+        <text x="48" y="196" fill="#F8FAFC" font-size="30" font-weight="800">or Direct LAN IP</text>
+        <text x="48" y="234" fill="#CBD5E1" font-size="15">Connect via RustDesk public servers, your own</text>
+        <text x="48" y="256" fill="#CBD5E1" font-size="15">hbbs/hbbr server, or directly over Wi-Fi on :21118.</text>
+
+        <g transform="translate(48, 286)">
+          <rect x="0" y="0" width="176" height="30" rx="15" fill="#262148" stroke="#A78BFA" stroke-opacity="0.5"/>
+          <text x="16" y="20" fill="#DDD6FE" font-size="12" font-weight="600">hbbs / hbbr + Key Test</text>
+          <rect x="188" y="0" width="156" height="30" rx="15" fill="#183244" stroke="#02D4FE" stroke-opacity="0.5"/>
+          <text x="204" y="20" fill="#BAE6FD" font-size="12" font-weight="600">&lt;15ms Direct LAN</text>
+          <rect x="0" y="42" width="212" height="30" rx="15" fill="#1D2E3B" stroke="#60A5FA" stroke-opacity="0.45"/>
+          <text x="16" y="62" fill="#BFDBFE" font-size="12" font-weight="600">Strict App Version Check</text>
+        </g>
+      </g>
+
+      <!-- Scene 3 Left Copy -->
+      <g class="s3">
+        <text x="48" y="120" fill="#02D4FE" font-size="13" font-weight="700" letter-spacing="1.2">03 • FULL REMOTE CONTROL</text>
+        <text x="48" y="160" fill="#F8FAFC" font-size="30" font-weight="800">Tap, Swipe, Type &amp;</text>
+        <text x="48" y="196" fill="#F8FAFC" font-size="30" font-weight="800">Navigate Remotely</text>
+        <text x="48" y="234" fill="#CBD5E1" font-size="15">Direct multi-gesture touch forwarding, keyboard</text>
+        <text x="48" y="256" fill="#CBD5E1" font-size="15">injection, clipboard sync &amp; Android nav dock.</text>
+
+        <g transform="translate(48, 286)">
+          <rect x="0" y="0" width="166" height="30" rx="15" fill="#163044" stroke="#02D4FE" stroke-opacity="0.5"/>
+          <text x="16" y="20" fill="#BAE6FD" font-size="12" font-weight="600">Accessibility Control</text>
+          <rect x="178" y="0" width="150" height="30" rx="15" fill="#2A2047" stroke="#FF6AF7" stroke-opacity="0.45"/>
+          <text x="194" y="20" fill="#F5D0FE" font-size="12" font-weight="600">60Hz Touch Coalesce</text>
+          <rect x="0" y="42" width="206" height="30" rx="15" fill="#1D323A" stroke="#34D399" stroke-opacity="0.45"/>
+          <text x="16" y="62" fill="#A7F3D0" font-size="12" font-weight="600">Back • Home • Recents • Lock</text>
+        </g>
+      </g>
+
+      <!-- Scene 4 Left Copy -->
+      <g class="s4">
+        <text x="48" y="120" fill="#34D399" font-size="13" font-weight="700" letter-spacing="1.2">04 • LOW-LATENCY VIDEO ENGINE</text>
+        <text x="48" y="160" fill="#F8FAFC" font-size="30" font-weight="800">Crisp HEVC 60fps</text>
+        <text x="48" y="196" fill="#F8FAFC" font-size="30" font-weight="800">&amp; Adaptive Bitrate</text>
+        <text x="48" y="234" fill="#CBD5E1" font-size="15">Hardware H.265 / H.264 MediaCodec with zero</text>
+        <text x="48" y="256" fill="#CBD5E1" font-size="15">B-frames, KEY_LOW_LATENCY &amp; fast 5-limb Poly1305.</text>
+
+        <g transform="translate(48, 286)">
+          <rect x="0" y="0" width="166" height="30" rx="15" fill="#193435" stroke="#34D399" stroke-opacity="0.5"/>
+          <text x="16" y="20" fill="#A7F3D0" font-size="12" font-weight="600">H.265 + H.264 Fallback</text>
+          <rect x="178" y="0" width="154" height="30" rx="15" fill="#183244" stroke="#02D4FE" stroke-opacity="0.5"/>
+          <text x="194" y="20" fill="#BAE6FD" font-size="12" font-weight="600">~30× Faster Crypto</text>
+          <rect x="0" y="42" width="198" height="30" rx="15" fill="#2A2047" stroke="#A78BFA" stroke-opacity="0.45"/>
+          <text x="16" y="62" fill="#DDD6FE" font-size="12" font-weight="600">Clean IDR Recovery</text>
+        </g>
+      </g>
+
+      <!-- Scene 5 Left Copy -->
+      <g class="s5">
+        <text x="48" y="120" fill="#FF6AF7" font-size="13" font-weight="700" letter-spacing="1.2">05 • CONTACTSMATERIAL+ DESIGN ENGINE</text>
+        <text x="48" y="160" fill="#F8FAFC" font-size="30" font-weight="800">Four Expressive</text>
+        <text x="48" y="196" fill="#F8FAFC" font-size="30" font-weight="800">Design Systems</text>
+        <text x="48" y="234" fill="#CBD5E1" font-size="15">Switch live between Material 3 Expressive, Aurora</text>
+        <text x="48" y="256" fill="#CBD5E1" font-size="15">Expressive, Material 3 Frosted &amp; Liquid Glass.</text>
+
+        <g transform="translate(48, 286)">
+          <rect x="0" y="0" width="158" height="30" rx="15" fill="#2A2047" stroke="#FF6AF7" stroke-opacity="0.5"/>
+          <text x="16" y="20" fill="#F5D0FE" font-size="12" font-weight="600">Aurora Rim Glow</text>
+          <rect x="170" y="0" width="154" height="30" rx="15" fill="#183244" stroke="#02D4FE" stroke-opacity="0.5"/>
+          <text x="186" y="20" fill="#BAE6FD" font-size="12" font-weight="600">Haze 2 Frosted &amp; AGSL</text>
+          <rect x="0" y="42" width="192" height="30" rx="15" fill="#232B45" stroke="#A78BFA" stroke-opacity="0.45"/>
+          <text x="16" y="62" fill="#DDD6FE" font-size="12" font-weight="600">Guided Welcome Setup</text>
+        </g>
+      </g>
+
+      <!-- Bottom Progress Bar & Dots -->
+      <rect x="48" y="430" width="280" height="4" rx="2" fill="#334155" fill-opacity="0.6"/>
+      <rect x="48" y="430" width="280" height="4" rx="2" fill="url(#auroraGrad)" class="bar-fill"/>
+
+      <g transform="translate(48, 456)">
+        <circle cx="5" cy="0" r="4.5" class="d1"/>
+        <circle cx="23" cy="0" r="4.5" class="d2"/>
+        <circle cx="41" cy="0" r="4.5" class="d3"/>
+        <circle cx="59" cy="0" r="4.5" class="d4"/>
+        <circle cx="77" cy="0" r="4.5" class="d5"/>
+        <text x="98" y="4" fill="#94A3B8" font-size="11.5" font-weight="500">Android 8+ • Native Kotlin &amp; Jetpack Compose</text>
+      </g>
+    </g>
+
+    <!-- ================= RIGHT PANEL: ANIMATED PHONE MOCKUP ================= -->
+    <g filter="url(#softShadow)">
+      <!-- Outer Phone Chassis -->
+      <rect x="604" y="32" width="296" height="432" rx="36" fill="url(#phoneBodyGrad)" stroke="#6D5DA0" stroke-opacity="0.45" stroke-width="1.5"/>
+      <!-- Inner Screen -->
+      <rect x="614" y="42" width="276" height="412" rx="28" fill="url(#screenBg)"/>
+      <!-- Camera Punch Hole -->
+      <circle cx="752" cy="57" r="5" fill="#0B0914"/>
+    </g>
+
+    <!-- Clipped Phone Screen Content -->
+    <g clip-path="url(#phoneScreenClip)" class="font-ui">
+
+      <!-- ===== SCENE 1: SHARE TAB (ID & PASSWORD) ===== -->
+      <g class="s1">
+        <!-- Floating Top App Bar -->
+        <rect x="626" y="70" width="252" height="36" rx="18" fill="#261E40" stroke="#473A6E" stroke-opacity="0.6"/>
+        <circle cx="646" cy="88" r="10" fill="#3B2E66"/>
+        <circle cx="646" cy="88" r="4" fill="url(#auroraGrad)"/>
+        <text x="664" y="92" fill="#F8FAFC" font-size="12.5" font-weight="700">RS Material+</text>
+        <circle cx="860" cy="88" r="8" fill="#352B56"/>
+
+        <!-- Hero Credentials Card -->
+        <rect x="626" y="118" width="252" height="196" rx="22" fill="url(#heroCardGrad)" stroke="url(#auroraDiag)" stroke-opacity="0.7" stroke-width="1.2"/>
+        <!-- Status Eyebrow -->
+        <rect x="640" y="130" width="122" height="20" rx="10" fill="#17122B" fill-opacity="0.75"/>
+        <circle cx="651" cy="140" r="3.5" fill="#34D399"/>
+        <text x="660" y="144" fill="#E2E8F0" font-size="9" font-weight="700" class="font-mono">ONLINE · 24 MS</text>
+
+        <text x="640" y="168" fill="#C4B5FD" font-size="9" font-weight="700" class="font-mono">YOUR SUPPORT ID</text>
+        <text x="640" y="196" fill="#FFFFFF" font-size="23" font-weight="800" class="font-mono" letter-spacing="1">482 910 374</text>
+        <text x="640" y="213" fill="#67E8F9" font-size="9" font-weight="600" class="font-mono">DIRECT LAN · 192.168.1.42 · H.265</text>
+
+        <!-- Password Pill -->
+        <rect x="640" y="224" width="224" height="40" rx="13" fill="#161126" fill-opacity="0.75"/>
+        <text x="652" y="238" fill="#94A3B8" font-size="8.5" font-weight="700" class="font-mono">ONE-TIME PASSWORD</text>
+        <text x="652" y="256" fill="#F8FAFC" font-size="15" font-weight="800" class="font-mono">K7mP9x</text>
+
+        <!-- Primary CTA -->
+        <rect x="640" y="274" width="224" height="30" rx="15" fill="url(#auroraGrad)" class="pulse-cta"/>
+        <text x="752" y="293" fill="#161126" font-size="11.5" font-weight="800" text-anchor="middle">Start sharing screen</text>
+
+        <!-- Readiness Row -->
+        <rect x="626" y="324" width="252" height="34" rx="14" fill="#231D38"/>
+        <circle cx="644" cy="341" r="8" fill="#34D399" fill-opacity="0.22"/>
+        <circle cx="644" cy="341" r="3.5" fill="#34D399"/>
+        <text x="660" y="345" fill="#E2E8F0" font-size="11" font-weight="600">Full touch &amp; key control ready</text>
+
+        <rect x="626" y="362" width="252" height="30" rx="12" fill="#231D38"/>
+        <text x="640" y="381" fill="#94A3B8" font-size="10.5">Public RustDesk • rs-ny.rustdesk.com</text>
+      </g>
+
+      <!-- ===== SCENE 2: CONNECT TAB ===== -->
+      <g class="s2">
+        <rect x="626" y="70" width="252" height="36" rx="18" fill="#261E40" stroke="#473A6E" stroke-opacity="0.6"/>
+        <text x="644" y="92" fill="#F8FAFC" font-size="12.5" font-weight="700">Connect to Device</text>
+
+        <rect x="626" y="118" width="252" height="232" rx="22" fill="#221C38" stroke="#6D5DA0" stroke-opacity="0.5"/>
+        <text x="642" y="144" fill="#F8FAFC" font-size="14" font-weight="800">Control a remote device</text>
+        <text x="642" y="160" fill="#94A3B8" font-size="9.5" class="font-mono">Server: rs-ny.rustdesk.com</text>
+
+        <!-- Remote ID Input -->
+        <rect x="642" y="174" width="220" height="40" rx="12" fill="#151024" stroke="#9F92FA" stroke-width="1.2"/>
+        <text x="654" y="188" fill="#A78BFA" font-size="8.5" font-weight="700">Remote ID or LAN IP</text>
+        <text x="654" y="205" fill="#F8FAFC" font-size="13" font-weight="700" class="font-mono">192.168.1.42</text>
+
+        <!-- Password Input -->
+        <rect x="642" y="224" width="220" height="40" rx="12" fill="#151024" stroke="#473A6E"/>
+        <text x="654" y="238" fill="#94A3B8" font-size="8.5" font-weight="700">Password</text>
+        <text x="654" y="255" fill="#E2E8F0" font-size="14" class="font-mono">••••••</text>
+
+        <!-- Handshake Status Pill -->
+        <rect x="642" y="274" width="220" height="28" rx="14" fill="#172D3B" stroke="#02D4FE" stroke-opacity="0.45"/>
+        <circle cx="656" cy="288" r="4" fill="#02D4FE"/>
+        <text x="667" y="292" fill="#BAE6FD" font-size="10" font-weight="600">E2E Encrypted • v1.0.0 Matched</text>
+
+        <!-- Connect CTA -->
+        <rect x="642" y="310" width="220" height="30" rx="15" fill="url(#auroraGrad)" class="pulse-cta"/>
+        <text x="752" y="329" fill="#161126" font-size="11.5" font-weight="800" text-anchor="middle">Connect &amp; control →</text>
+      </g>
+
+      <!-- ===== SCENE 3: LIVE REMOTE VIEWER ===== -->
+      <g class="s3">
+        <!-- Remote Android Display Canvas -->
+        <rect x="622" y="66" width="260" height="380" rx="22" fill="url(#remoteWallpaper)"/>
+
+        <!-- Top Floating Telemetry Pill -->
+        <rect x="634" y="76" width="236" height="34" rx="17" fill="#0A0914" fill-opacity="0.82"/>
+        <circle cx="650" cy="93" r="5" fill="#34D399"/>
+        <text x="662" y="90" fill="#FFFFFF" font-size="10.5" font-weight="700">Galaxy Z Fold</text>
+        <text x="662" y="102" fill="#7DD3FC" font-size="8.5" class="font-mono">H.265 · 60fps · 12ms · LAN</text>
+        <circle cx="852" cy="93" r="10" fill="#EF4444"/>
+        <rect x="847" y="91.5" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+
+        <!-- Simulated Remote Home Screen Icons -->
+        <g opacity="0.85">
+          <rect x="644" y="132" width="44" height="44" rx="14" fill="#3B2E66"/>
+          <rect x="702" y="132" width="44" height="44" rx="14" fill="#1F4E6E"/>
+          <rect x="760" y="132" width="44" height="44" rx="14" fill="#3E2A5C"/>
+          <rect x="818" y="132" width="44" height="44" rx="14" fill="#1C524E"/>
+
+          <rect x="644" y="196" width="218" height="72" rx="18" fill="#FFFFFF" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.16"/>
+          <rect x="658" y="212" width="120" height="11" rx="5.5" fill="#E2E8F0" fill-opacity="0.75"/>
+          <rect x="658" y="232" width="166" height="8" rx="4" fill="#94A3B8" fill-opacity="0.6"/>
+          <rect x="658" y="248" width="94" height="8" rx="4" fill="#02D4FE" fill-opacity="0.7"/>
+        </g>
+
+        <!-- Animated Remote Touch Pointer & Ripple -->
+        <g class="touch-pointer">
+          <circle cx="718" cy="240" r="14" fill="none" stroke="#02D4FE" stroke-width="2" class="touch-ring"/>
+          <circle cx="718" cy="240" r="7" fill="#FF6AF7" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.8"/>
+        </g>
+
+        <!-- Bottom Floating Remote Control Dock -->
+        <rect x="638" y="394" width="228" height="40" rx="20" fill="#0A0914" fill-opacity="0.86" stroke="#6D5DA0" stroke-opacity="0.5"/>
+        <text x="668" y="418" fill="#E2E8F0" font-size="13" font-weight="700" text-anchor="middle">‹</text>
+        <circle cx="710" cy="414" r="6" fill="none" stroke="#E2E8F0" stroke-width="1.8"/>
+        <rect x="746" y="408" width="11" height="11" rx="2.5" fill="none" stroke="#E2E8F0" stroke-width="1.8"/>
+        <rect x="786" y="409" width="16" height="10" rx="2" fill="none" stroke="#7DD3FC" stroke-width="1.6"/>
+        <circle cx="836" cy="414" r="5" fill="#FF6AF7"/>
+      </g>
+
+      <!-- ===== SCENE 4: LOW-LATENCY PIPELINE ===== -->
+      <g class="s4">
+        <text x="630" y="94" fill="#F8FAFC" font-size="16" font-weight="800">Performance Engine</text>
+
+        <rect x="626" y="108" width="252" height="58" rx="16" fill="#1C2C3B" stroke="#34D399" stroke-opacity="0.5"/>
+        <text x="642" y="130" fill="#A7F3D0" font-size="11.5" font-weight="800">HEVC (H.265) + KEY_LOW_LATENCY</text>
+        <text x="642" y="147" fill="#CBD5E1" font-size="9.5">Zero B-frames • Async MediaCodec.Callback</text>
+        <text x="642" y="159" fill="#67E8F9" font-size="9" class="font-mono">-100 to -250ms hardware buffer delay</text>
+
+        <line x1="752" y1="166" x2="752" y2="180" stroke="#02D4FE" stroke-width="2" class="flow-line"/>
+
+        <rect x="626" y="180" width="252" height="58" rx="16" fill="#261E42" stroke="#FF6AF7" stroke-opacity="0.5"/>
+        <text x="642" y="202" fill="#F5D0FE" font-size="11.5" font-weight="800">5-Limb Poly1305 + Unrolled Salsa20</text>
+        <text x="642" y="219" fill="#CBD5E1" font-size="9.5">Pure Kotlin • Zero per-block allocations</text>
+        <text x="642" y="231" fill="#F9A8D4" font-size="9" class="font-mono">&lt;1ms per 100KB keyframe (~30x faster)</text>
+
+        <line x1="752" y1="238" x2="752" y2="252" stroke="#FF6AF7" stroke-width="2" class="flow-line"/>
+
+        <rect x="626" y="252" width="252" height="58" rx="16" fill="#1D2640" stroke="#02D4FE" stroke-opacity="0.5"/>
+        <text x="642" y="274" fill="#BAE6FD" font-size="11.5" font-weight="800">Adaptive Bitrate + Clean IDR</text>
+        <text x="642" y="291" fill="#CBD5E1" font-size="9.5">Bounded frame queue • Auto RTT scaling</text>
+        <text x="642" y="303" fill="#93C5FD" font-size="9" class="font-mono">Up to 1440p @ 60fps • BT.709 Full</text>
+
+        <rect x="626" y="324" width="252" height="58" rx="16" fill="#211C36" stroke="#A78BFA" stroke-opacity="0.5"/>
+        <text x="642" y="346" fill="#DDD6FE" font-size="11.5" font-weight="800">Bidirectional Version Check</text>
+        <text x="642" y="363" fill="#CBD5E1" font-size="9.5">Verifies matching RS Material+ app builds</text>
+      </g>
+
+      <!-- ===== SCENE 5: FOUR DESIGN SYSTEMS ===== -->
+      <g class="s5">
+        <text x="630" y="94" fill="#F8FAFC" font-size="16" font-weight="800">Design Systems</text>
+
+        <rect x="626" y="108" width="252" height="58" rx="16" fill="#242B42" stroke="#60A5FA" stroke-opacity="0.55"/>
+        <circle cx="648" cy="137" r="11" fill="#3B82F6"/>
+        <text x="668" y="133" fill="#F8FAFC" font-size="11.5" font-weight="700">Material 3 Expressive</text>
+        <text x="668" y="149" fill="#94A3B8" font-size="9.5">Solid tonal surfaces &amp; 6-spring motion</text>
+
+        <rect x="626" y="176" width="252" height="58" rx="16" fill="#2D224A" stroke="url(#auroraGrad)" stroke-width="1.4"/>
+        <circle cx="648" cy="205" r="11" fill="url(#auroraDiag)"/>
+        <text x="668" y="201" fill="#FFFFFF" font-size="11.5" font-weight="700">Aurora Expressive</text>
+        <text x="668" y="217" fill="#E9D5FF" font-size="9.5">Velvet plum, scalloped badges &amp; rim glow</text>
+
+        <rect x="626" y="244" width="252" height="58" rx="16" fill="url(#frostedCard)" stroke="#CBD5E1" stroke-opacity="0.35"/>
+        <circle cx="648" cy="273" r="11" fill="#93C5FD" fill-opacity="0.65"/>
+        <text x="668" y="269" fill="#F8FAFC" font-size="11.5" font-weight="700">Material 3 Frosted</text>
+        <text x="668" y="285" fill="#CBD5E1" font-size="9.5">Milky blurred acrylic with Haze 2</text>
+
+        <g>
+          <rect x="626" y="312" width="252" height="60" rx="16" fill="url(#glassSheen)" stroke="#E0E7FF" stroke-opacity="0.6"/>
+          <rect x="626" y="312" width="52" height="60" rx="12" fill="#FFFFFF" fill-opacity="0.22" class="glass-sheen-anim"/>
+          <circle cx="648" cy="342" r="11" fill="#C084FC" fill-opacity="0.85"/>
+          <text x="668" y="338" fill="#FFFFFF" font-size="11.5" font-weight="700">Liquid Glass (AGSL)</text>
+          <text x="668" y="354" fill="#E2E8F0" font-size="9.5">Refractive rims &amp; gravity specular light</text>
+        </g>
+      </g>
+
+      <!-- Floating Pill Navigation Bar (Hidden during full-screen Scene 3) -->
+      <g class="s1">
+        <g transform="translate(626, 402)">
+          <rect x="0" y="0" width="252" height="40" rx="20" fill="#1F1936" stroke="#6D5DA0" stroke-opacity="0.55"/>
+          <rect x="5" y="5" width="80" height="30" rx="15" fill="#3B2E66"/>
+          <text x="45" y="24" fill="#F5D0FE" font-size="10.5" font-weight="700" text-anchor="middle">Share</text>
+          <text x="126" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Connect</text>
+          <text x="206" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Recent</text>
+        </g>
+      </g>
+      <g class="s2">
+        <g transform="translate(626, 402)">
+          <rect x="0" y="0" width="252" height="40" rx="20" fill="#1F1936" stroke="#6D5DA0" stroke-opacity="0.55"/>
+          <rect x="86" y="5" width="80" height="30" rx="15" fill="#3B2E66"/>
+          <text x="45" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Share</text>
+          <text x="126" y="24" fill="#F5D0FE" font-size="10.5" font-weight="700" text-anchor="middle">Connect</text>
+          <text x="206" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Recent</text>
+        </g>
+      </g>
+      <g class="s4">
+        <g transform="translate(626, 402)">
+          <rect x="0" y="0" width="252" height="40" rx="20" fill="#1F1936" stroke="#6D5DA0" stroke-opacity="0.55"/>
+          <rect x="5" y="5" width="80" height="30" rx="15" fill="#3B2E66"/>
+          <text x="45" y="24" fill="#F5D0FE" font-size="10.5" font-weight="700" text-anchor="middle">Share</text>
+          <text x="126" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Connect</text>
+          <text x="206" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Recent</text>
+        </g>
+      </g>
+      <g class="s5">
+        <g transform="translate(626, 402)">
+          <rect x="0" y="0" width="252" height="40" rx="20" fill="#1F1936" stroke="#6D5DA0" stroke-opacity="0.55"/>
+          <rect x="167" y="5" width="80" height="30" rx="15" fill="#3B2E66"/>
+          <text x="45" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Share</text>
+          <text x="126" y="24" fill="#94A3B8" font-size="10.5" font-weight="600" text-anchor="middle">Connect</text>
+          <text x="206" y="24" fill="#F5D0FE" font-size="10.5" font-weight="700" text-anchor="middle">Recent</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
