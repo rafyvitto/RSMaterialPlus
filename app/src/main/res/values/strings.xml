@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">RS Material+</string>
+    <string name="accessibility_service_label">RS Material+ Remote Control</string>
+    <string name="accessibility_service_description">Allows authorized remote support sessions to tap, swipe, scroll, type, and navigate this device on your behalf while a support session is active.</string>
+</resources>

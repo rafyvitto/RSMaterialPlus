@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Material 3 Expressive Deep Cookie icon foreground (ContactsMaterial+ design language):
+    Cookie9Sided tonal seat holding the remote support smartphone + headset + circled "i"
+    emblem in a diagonal orchid-to-cyan gradient.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Expressive Cookie9Sided tonal seat inside the 66dp adaptive safe zone -->
+    <path
+        android:fillColor="#FF352B56"
+        android:pathData="M49.97,27.75 C52.37,26.00 55.63,26.00 58.03,27.75 L60.47,29.54 C61.72,30.46 63.21,31.01 64.77,31.11 L67.79,31.30 C70.75,31.50 73.25,33.59 73.96,36.48 L74.68,39.42 C75.05,40.93 75.84,42.31 76.96,43.38 L79.15,45.48 C81.30,47.53 81.86,50.74 80.55,53.41 L79.21,56.12 C78.52,57.52 78.25,59.08 78.41,60.63 L78.74,63.64 C79.07,66.59 77.44,69.41 74.72,70.61 L71.95,71.83 C70.52,72.46 69.31,73.48 68.44,74.77 L66.76,77.29 C65.11,79.76 62.05,80.87 59.19,80.04 L56.29,79.19 C54.79,78.76 53.21,78.76 51.71,79.19 L48.81,80.04 C45.95,80.87 42.89,79.76 41.24,77.29 L39.56,74.77 C38.69,73.48 37.48,72.46 36.05,71.83 L33.28,70.61 C30.56,69.41 28.93,66.59 29.26,63.64 L29.59,60.63 C29.75,59.08 29.48,57.52 28.79,56.12 L27.45,53.41 C26.14,50.74 26.70,47.53 28.85,45.48 L31.04,43.38 C32.16,42.31 32.95,40.93 33.32,39.42 L34.04,36.48 C34.75,33.59 37.25,31.50 40.21,31.30 L43.23,31.11 C44.79,31.01 46.28,30.46 47.53,29.54 Z" />
+
+    <!-- Smartphone + Support Headset + Circled "i" optically centered inside the cookie -->
+    <group
+        android:scaleX="0.44"
+        android:scaleY="0.44"
+        android:translateX="31.8"
+        android:translateY="32.0">
+
+        <!-- Soft tonal fill inside the phone silhouette -->
+        <path
+            android:fillAlpha="0.20"
+            android:pathData="M19,6 L61,6 Q68,6 68,13 L68,87 Q68,94 61,94 L19,94 Q12,94 12,87 L12,13 Q12,6 19,6 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFE68EEB"
+                        android:offset="0" />
+                    <item
+                        android:color="#FFA69EF5"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF56D4FA"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Phone outer bezel with clean cutout where headset overlaps -->
+        <path
+            android:pathData="M68,21 L68,13 Q68,6 61,6 L19,6 Q12,6 12,13 L12,87 Q12,94 19,94 L61,94 Q68,94 68,87 L68,82"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.4">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Phone inner display border (breaks cleanly around the headset) -->
+        <path
+            android:pathData="M61,20 L61,18 L19,18 L19,80 L61,80"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.2">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFE68EEB"
+                        android:offset="0" />
+                    <item
+                        android:color="#FFA69EF5"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF56D4FA"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Top speaker slot & bottom home button ring -->
+        <path
+            android:pathData="M35,12 L45,12 M40,87m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.2">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Circled "i" tonal medallion fill (clean gap inside the headset arch) -->
+        <path android:pathData="M60,49.5m-14.8,0a14.8,14.8 0,1 1,29.6 0a14.8,14.8 0,1 1,-29.6 0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFE68EEB"
+                        android:offset="0" />
+                    <item
+                        android:color="#FFA69EF5"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF56D4FA"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Circled "i" glowing rim highlight -->
+        <path
+            android:pathData="M60,49.5m-14.8,0a14.8,14.8 0,1 1,29.6 0a14.8,14.8 0,1 1,-29.6 0"
+            android:strokeWidth="2.6">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- High-contrast "i" dot and stem inside the medallion -->
+        <path
+            android:fillColor="#FF211A36"
+            android:pathData="M60,41.6m-2.5,0a2.5,2.5 0,1 1,5.0 0a2.5,2.5 0,1 1,-5.0 0" />
+        <path
+            android:pathData="M60,48.0 L60,57.8"
+            android:strokeColor="#FF211A36"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.4" />
+
+        <!-- Support headset headband arch (wide clear separation around the "i" medallion) -->
+        <path
+            android:pathData="M36,51 A24,24 0,1 1,84 51"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.4">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Left & right headset earcups + microphone tip dot -->
+        <path android:pathData="M35,51.5 L38.8,51.5 L38.8,66.5 L35,66.5 Q30,66.5 30,61.5 L30,56.5 Q30,51.5 35,51.5 Z M81.2,51.5 L85,51.5 Q90,51.5 90,56.5 L90,61.5 Q90,66.5 85,66.5 L81.2,66.5 Z M62.5,75.5m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Boom microphone arm from right earcup to mic dot -->
+        <path
+            android:pathData="M83.5,65.5 L79,72.5 L64,75.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.0">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="89"
+                    android:endY="94"
+                    android:startX="12"
+                    android:startY="6"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFF6AF7"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF9F92FA"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF02D4FE"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

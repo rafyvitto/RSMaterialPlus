@@ -1,0 +1,13 @@
+# Add project specific R8 rules here.
+# AGP will combine all keep rule files in src/main/keepRules to pass to R8
+#
+# For more details, see
+#   https://d.android.com/r/tools/r8/keep-rules
+
+# Prevent R8 repackaging from splitting Kotlin stdlib multifile-facade inheritance chains
+# (e.g. SequencesKt___SequencesJvmKt -> SequencesKt__SequenceBuilderKt) across packages,
+# which otherwise throws IllegalAccessError at runtime in MainDispatcherLoader.
+-keeppackagenames kotlin.**
+-keep,allowshrinking class kotlin.sequences.** { *; }
+-keep,allowshrinking class kotlinx.coroutines.internal.MainDispatcherFactory { *; }
+-keep,allowshrinking class * implements kotlinx.coroutines.internal.MainDispatcherFactory { *; }
