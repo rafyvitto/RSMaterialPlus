@@ -9,25 +9,31 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,20 +42,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccessibilityNew
-import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.ScreenShare
 import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -68,32 +67,59 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafyvitto.rsmaterialplus.ui.RSViewModel
+import com.rafyvitto.rsmaterialplus.ui.settings.SettingsHeroBanner
+import com.rafyvitto.rsmaterialplus.ui.settings.SettingsIconTile
+import com.rafyvitto.rsmaterialplus.ui.settings.SettingsRowDivider
+import com.rafyvitto.rsmaterialplus.ui.settings.SettingsSectionGroup
+import com.rafyvitto.rsmaterialplus.ui.settings.SettingsSegmentedTrack
+import com.rafyvitto.rsmaterialplus.ui.settings.designSystemHeroBrush
+import com.rafyvitto.rsmaterialplus.ui.settings.designSystemHeroIconShape
+import com.rafyvitto.rsmaterialplus.ui.settings.designSystemIcon
+import com.rafyvitto.rsmaterialplus.ui.theme.AuroraGlowSlider
 import com.rafyvitto.rsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.rsmaterialplus.ui.theme.DesignSystem
 import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveButton
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveButtonGroupItem
 import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveButtonSize
 import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveButtonVariant
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveConnectedButtonGroup
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveHeroBadge
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveSegmentedColumn
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveSegmentedRow
 import com.rafyvitto.rsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.rsmaterialplus.ui.theme.M3ExpressiveMotion
-import com.rafyvitto.rsmaterialplus.ui.theme.M3ExpressivePolygons
+import kotlin.math.roundToInt
+
+private enum class WelcomeStep(
+    val tag: String,
+    val title: String,
+    val subtitle: String,
+) {
+    TOUR(
+        tag = "TOUR",
+        title = "Welcome to RS Material+",
+        subtitle = "Instant encrypted remote support with full device control, low-latency HEVC video, and Direct LAN speed.",
+    ),
+    APPEARANCE(
+        tag = "APPEARANCE",
+        title = "Choose your look",
+        subtitle = "Pick a color mode and design system. Switch colors, frosted blur, or Aurora rim glow anytime in Settings.",
+    ),
+    PERMISSIONS(
+        tag = "PERMISSIONS",
+        title = "Enable remote control",
+        subtitle = "Grant these permissions so support agents can control this device when you start sharing your screen.",
+    ),
+}
 
 /**
- * Guided 3-step Welcome flow built with the ContactsMaterial+ design engine:
- * 1. Intro & capabilities
- * 2. Live Design Engine & theme picker
- * 3. Full Remote Control (AccessibilityService) & Notifications setup
+ * Modernized Foldate-inspired 3-step Welcome onboarding (ported from LauncherMaterialPlus commit
+ * 7b34516): quiet eyebrow + segmented pill step progress, centered 720dp column, obsidian studio
+ * feature showcase, grouped 24dp section cards, and hairline-divided bottom action bar.
  */
 @Composable
 fun WelcomeScreen(
@@ -103,7 +129,11 @@ fun WelcomeScreen(
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
     val a11yEnabled by vm.accessibilityEnabled.collectAsStateWithLifecycle()
-    var step by rememberSaveable { mutableIntStateOf(0) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    val steps = WelcomeStep.entries
+    val currentStep = steps[stepIndex.coerceIn(0, steps.lastIndex)]
+    val cs = MaterialTheme.colorScheme
+    val glass = LocalGlass.current
 
     var notificationsGranted by remember {
         mutableStateOf(
@@ -122,254 +152,323 @@ fun WelcomeScreen(
         onPauseOrDispose {}
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp),
+            .systemBarsPadding(),
     ) {
-        // Top bar: step indicator + skip
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(3) { idx ->
-                    val active = idx == step
-                    Box(
-                        modifier = Modifier
-                            .height(8.dp)
-                            .width(if (active) 28.dp else 8.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (active) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ),
-                    )
-                }
-            }
-            TextButton(onClick = onDone) {
-                Text("Skip")
-            }
-        }
+        val isLargeScreen = maxWidth >= 600.dp
 
-        // Animated page body
-        Box(modifier = Modifier.weight(1f)) {
-            AnimatedContent(
-                targetState = step,
-                transitionSpec = {
-                    val forward = targetState > initialState
-                    (fadeIn(M3ExpressiveMotion.defaultEffects()) + slideInHorizontally(M3ExpressiveMotion.defaultSpatial()) {
-                        if (forward) it / 6 else -it / 6
-                    }).togetherWith(
-                        fadeOut(M3ExpressiveMotion.fastEffects()) + slideOutHorizontally(M3ExpressiveMotion.fastSpatial()) {
-                            if (forward) -it / 8 else it / 8
-                        },
-                    )
-                },
-                label = "welcomeStep",
-            ) { page ->
-                when (page) {
-                    0 -> WelcomeIntroStep()
-                    1 -> WelcomeDesignStep(
-                        darkTheme = settings.theme.darkTheme,
-                        designSystem = settings.theme.designSystem,
-                        onDarkTheme = vm::setDarkTheme,
-                        onDesignSystem = vm::setDesignSystem,
-                    )
-                    else -> WelcomePermissionsStep(
-                        accessibilityEnabled = a11yEnabled,
-                        notificationsGranted = notificationsGranted,
-                        onOpenAccessibility = {
-                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        },
-                        onOpenAppInfo = {
-                            context.startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                    data = Uri.fromParts("package", context.packageName, null)
-                                },
-                            )
-                        },
-                        onRequestNotifications = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        },
-                    )
-                }
-            }
-        }
-
-        // Bottom navigation actions
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (step > 0) {
-                ExpressiveButton(
-                    onClick = { step -= 1 },
-                    variant = ExpressiveButtonVariant.TONAL,
-                    size = ExpressiveButtonSize.M,
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Back", fontWeight = FontWeight.SemiBold)
-                }
-            }
-            ExpressiveButton(
-                onClick = {
-                    if (step < 2) step += 1 else onDone()
-                },
-                variant = ExpressiveButtonVariant.FILLED,
-                size = ExpressiveButtonSize.L,
-                modifier = Modifier.weight(1f),
+            // Centered readable column (Foldate PageColumn discipline on unfolded screens / tablets)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = if (isLargeScreen) 28.dp else 20.dp,
+                        vertical = 14.dp,
+                    ),
             ) {
-                Text(
-                    if (step < 2) "Continue" else "Get started",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    if (step < 2) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WelcomeIntroStep() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(12.dp))
-        ExpressiveHeroBadge(
-            icon = Icons.Filled.SupportAgent,
-            size = 112.dp,
-            iconSize = 52.dp,
-            shape = M3ExpressivePolygons.SoftBurst,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        Spacer(Modifier.height(20.dp))
-        Text(
-            "Welcome to RS Material+",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Simple, private remote support for Android — powered by the open-source RustDesk protocol.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(24.dp))
-        ExpressiveSegmentedColumn {
-            FeatureRow(
-                index = 0,
-                count = 3,
-                icon = Icons.Filled.ScreenShare,
-                title = "Share ID & password",
-                summary = "Give your 9-digit ID and one-time code to receive instant remote assistance.",
-            )
-            FeatureRow(
-                index = 1,
-                count = 3,
-                icon = Icons.Filled.TouchApp,
-                title = "Full remote control",
-                summary = "Tap, swipe, scroll, type, and navigate another Android device smoothly.",
-            )
-            FeatureRow(
-                index = 2,
-                count = 3,
-                icon = Icons.Filled.Lock,
-                title = "End-to-end encrypted",
-                summary = "Secured with NaCl Curve25519 encryption on public or self-hosted RustDesk servers.",
-            )
-        }
-    }
-}
-
-@Composable
-private fun WelcomeDesignStep(
-    darkTheme: DarkThemeOption,
-    designSystem: DesignSystem,
-    onDarkTheme: (DarkThemeOption) -> Unit,
-    onDesignSystem: (DesignSystem) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 12.dp),
-    ) {
-        Text(
-            "Choose your look",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Pick a theme and design engine. You can change colors, frosted blur, or Aurora glow anytime in Settings.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
-        ExpressiveConnectedButtonGroup(
-            items = listOf(
-                ExpressiveButtonGroupItem(DarkThemeOption.SYSTEM, "System", Icons.Filled.BrightnessAuto),
-                ExpressiveButtonGroupItem(DarkThemeOption.LIGHT, "Light", Icons.Filled.LightMode),
-                ExpressiveButtonGroupItem(DarkThemeOption.DARK, "Dark", Icons.Filled.DarkMode),
-            ),
-            selectedValue = darkTheme,
-            onSelect = onDarkTheme,
-            height = 48.dp,
-        )
-        Spacer(Modifier.height(16.dp))
-        ExpressiveSegmentedColumn {
-            DesignSystem.entries.forEachIndexed { i, system ->
-                ExpressiveSegmentedRow(
-                    index = i,
-                    count = DesignSystem.entries.size,
-                    selected = designSystem == system,
-                    onClick = { onDesignSystem(system) },
+                // Quiet Foldate-style Step Eyebrow + Skip Pill
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    WelcomeIconSeat(
-                        icon = when (system) {
-                            DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
-                            DesignSystem.AURORA -> Icons.Filled.AutoAwesome
-                            DesignSystem.FROSTED -> Icons.Filled.AcUnit
-                            DesignSystem.LIQUID -> Icons.Filled.WaterDrop
-                        },
-                        highlighted = designSystem == system,
-                    )
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(system.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(cs.primary.copy(alpha = 0.15f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.SupportAgent,
+                                contentDescription = null,
+                                tint = cs.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                         Text(
-                            system.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = "STEP ${stepIndex + 1} OF ${steps.size} · ${currentStep.tag}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp,
+                            color = cs.primary,
                         )
                     }
-                    if (designSystem == system) {
-                        Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+
+                    TextButton(onClick = onDone) {
+                        Text(
+                            text = "Skip",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurfaceVariant,
+                        )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Segmented Pill Step Progress Track
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    steps.forEachIndexed { idx, _ ->
+                        val reached = idx <= stepIndex
+                        val pillColor by animateColorAsState(
+                            targetValue = if (reached) cs.primary else cs.surfaceContainerHighest,
+                            animationSpec = tween(220),
+                            label = "WelcomeStepPill_$idx",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(pillColor),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Text(
+                    text = currentStep.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontSize = 28.sp,
+                    lineHeight = 33.sp,
+                    letterSpacing = (-0.5).sp,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                )
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    text = currentStep.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+
+                AnimatedContent(
+                    targetState = currentStep,
+                    transitionSpec = {
+                        val forward = targetState.ordinal >= initialState.ordinal
+                        val slideIn = slideInHorizontally(
+                            animationSpec = M3ExpressiveMotion.defaultSpatial(),
+                        ) { fullWidth -> if (forward) fullWidth / 4 else -fullWidth / 4 }
+                        val slideOut = slideOutHorizontally(
+                            animationSpec = M3ExpressiveMotion.fastSpatial(),
+                        ) { fullWidth -> if (forward) -fullWidth / 4 else fullWidth / 4 }
+                        (slideIn + fadeIn(animationSpec = M3ExpressiveMotion.defaultEffects()))
+                            .togetherWith(slideOut + fadeOut(animationSpec = M3ExpressiveMotion.fastEffects()))
+                    },
+                    label = "WelcomeStepContent",
+                    modifier = Modifier.weight(1f),
+                ) { step ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        when (step) {
+                            WelcomeStep.TOUR -> {
+                                WelcomeFeatureShowcaseCard(isLargeScreen = isLargeScreen)
+                            }
+
+                            WelcomeStep.APPEARANCE -> {
+                                WelcomeStyleStep(
+                                    darkTheme = settings.theme.darkTheme,
+                                    designSystem = settings.theme.designSystem,
+                                    auroraRimGlow = settings.theme.auroraRimGlow,
+                                    onDarkTheme = vm::setDarkTheme,
+                                    onDesignSystem = vm::setDesignSystem,
+                                    onAuroraRimGlow = vm::setAuroraRimGlow,
+                                )
+                            }
+
+                            WelcomeStep.PERMISSIONS -> {
+                                WelcomePermissionsStep(
+                                    accessibilityEnabled = a11yEnabled,
+                                    notificationsGranted = notificationsGranted,
+                                    onOpenAccessibility = {
+                                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                    },
+                                    onOpenAppInfo = {
+                                        context.startActivity(
+                                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                                data = Uri.fromParts("package", context.packageName, null)
+                                            },
+                                        )
+                                    },
+                                    onRequestNotifications = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
+
+            // Clean bottom bar with subtle hairline divider
+            HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.35f))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(if (glass.active || glass.isAurora) Color.Transparent else cs.surface),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .widthIn(max = 720.dp)
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = if (isLargeScreen) 28.dp else 20.dp,
+                            vertical = 14.dp,
+                        ),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (stepIndex > 0) {
+                        ExpressiveButton(
+                            onClick = { stepIndex -= 1 },
+                            size = ExpressiveButtonSize.M,
+                            variant = ExpressiveButtonVariant.TONAL,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Back", style = MaterialTheme.typography.labelLarge)
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+
+                    val isLast = stepIndex == steps.lastIndex
+                    ExpressiveButton(
+                        onClick = {
+                            if (isLast) onDone() else stepIndex += 1
+                        },
+                        size = ExpressiveButtonSize.M,
+                        variant = ExpressiveButtonVariant.FILLED,
+                    ) {
+                        Text(
+                            text = if (isLast) "Get started" else "Continue",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = if (isLast) Icons.Filled.Check else Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeStyleStep(
+    darkTheme: DarkThemeOption,
+    designSystem: DesignSystem,
+    auroraRimGlow: Float,
+    onDarkTheme: (DarkThemeOption) -> Unit,
+    onDesignSystem: (DesignSystem) -> Unit,
+    onAuroraRimGlow: (Float) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+
+    SettingsHeroBanner(
+        title = designSystem.label,
+        subtitle = designSystem.description,
+        icon = designSystemIcon(designSystem),
+        brush = designSystemHeroBrush(designSystem, cs),
+        badgeText = "Live preview",
+        iconShape = designSystemHeroIconShape(designSystem),
+    )
+
+    SettingsSectionGroup(title = "Color mode") {
+        Box(modifier = Modifier.padding(14.dp)) {
+            SettingsSegmentedTrack(
+                options = listOf(DarkThemeOption.SYSTEM, DarkThemeOption.LIGHT, DarkThemeOption.DARK),
+                selected = darkTheme,
+                label = {
+                    when (it) {
+                        DarkThemeOption.SYSTEM -> "System"
+                        DarkThemeOption.LIGHT -> "Light"
+                        DarkThemeOption.DARK -> "Dark"
+                    }
+                },
+                onPick = onDarkTheme,
+            )
+        }
+    }
+
+    SettingsSectionGroup(title = "Design system") {
+        DesignSystem.entries.forEachIndexed { idx, system ->
+            if (idx > 0) {
+                SettingsRowDivider(inset = 62.dp)
+            }
+            WelcomeGroupedOptionRow(
+                title = system.label,
+                subtitle = system.description,
+                icon = designSystemIcon(system),
+                selected = designSystem == system,
+                onClick = { onDesignSystem(system) },
+            )
+        }
+
+        AnimatedVisibility(visible = designSystem == DesignSystem.AURORA) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsRowDivider(inset = 16.dp)
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Aurora rim glow",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "${(auroraRimGlow * 100f).roundToInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontFamily = FontFamily.Monospace,
+                            color = cs.tertiary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    AuroraGlowSlider(
+                        value = auroraRimGlow,
+                        onValueChange = onAuroraRimGlow,
+                    )
                 }
             }
         }
@@ -384,133 +483,188 @@ private fun WelcomePermissionsStep(
     onOpenAppInfo: () -> Unit,
     onRequestNotifications: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 12.dp),
-    ) {
-        Text(
-            "Enable remote control",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Grant these permissions so support agents can control this device when you start sharing.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
-        ExpressiveSegmentedColumn {
-            ExpressiveSegmentedRow(
-                index = 0,
-                count = 3,
-                onClick = onOpenAccessibility,
-            ) {
-                WelcomeIconSeat(Icons.Filled.AccessibilityNew, highlighted = accessibilityEnabled)
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text("Full touch & key control", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (accessibilityEnabled) "Accessibility service is active"
-                        else "Turn on \"RS Material+ Remote Control\" in Accessibility settings",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                StatusChip(granted = accessibilityEnabled)
-            }
-            ExpressiveSegmentedRow(
-                index = 1,
-                count = 3,
-                onClick = onRequestNotifications,
-            ) {
-                WelcomeIconSeat(Icons.Filled.Notifications, highlighted = notificationsGranted)
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text("Session notifications", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (notificationsGranted) "Active session indicator enabled"
-                        else "Shows when your screen is being shared and lets you stop anytime",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                StatusChip(granted = notificationsGranted)
-            }
-            ExpressiveSegmentedRow(
-                index = 2,
-                count = 3,
-            ) {
-                WelcomeIconSeat(Icons.Filled.ScreenShare, highlighted = true)
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text("Screen capture consent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Android prompts you each time you tap Start Sharing so your screen is never shared silently.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
+    val cs = MaterialTheme.colorScheme
 
-        if (!accessibilityEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Spacer(Modifier.height(14.dp))
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Android 13+ restricted settings note",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                    Text(
-                        "If Android greys out the Accessibility toggle for sideloaded apps, open App Info, tap the 3-dot menu, and choose \"Allow restricted settings\".",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                    TextButton(onClick = onOpenAppInfo) {
-                        Text("Open App Info", fontWeight = FontWeight.Bold)
-                    }
+    SettingsSectionGroup(title = "Remote control permissions") {
+        PermissionRow(
+            icon = Icons.Filled.AccessibilityNew,
+            iconTint = if (accessibilityEnabled) cs.primary else cs.onSurfaceVariant,
+            title = "Full touch & key control",
+            subtitle = if (accessibilityEnabled) {
+                "Accessibility service is active"
+            } else {
+                "Turn on \"RS Material+ Remote Control\" in Accessibility settings"
+            },
+            granted = accessibilityEnabled,
+            onClick = onOpenAccessibility,
+        )
+        SettingsRowDivider()
+        PermissionRow(
+            icon = Icons.Filled.Notifications,
+            iconTint = if (notificationsGranted) cs.primary else cs.tertiary,
+            title = "Session notifications",
+            subtitle = if (notificationsGranted) {
+                "Active session indicator enabled"
+            } else {
+                "Shows when your screen is being shared and lets you stop anytime"
+            },
+            granted = notificationsGranted,
+            onClick = onRequestNotifications,
+        )
+        SettingsRowDivider()
+        PermissionRow(
+            icon = Icons.Filled.ScreenShare,
+            iconTint = cs.secondary,
+            title = "Screen capture consent",
+            subtitle = "Android prompts each time you tap Start Sharing so your display is never shared silently.",
+            granted = null,
+            onClick = null,
+        )
+    }
+
+    if (!accessibilityEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = cs.secondaryContainer.copy(alpha = 0.72f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Android 13+ restricted settings note",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSecondaryContainer,
+                )
+                Text(
+                    text = "If Android greys out the Accessibility toggle for sideloaded apps, open App Info, tap the 3-dot menu, and choose \"Allow restricted settings\".",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSecondaryContainer,
+                )
+                TextButton(onClick = onOpenAppInfo) {
+                    Text("Open App Info", fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
 }
 
+/** Foldate-style selectable row inside a grouped card with a tinted 34dp IconTile and check badge. */
 @Composable
-private fun FeatureRow(index: Int, count: Int, icon: ImageVector, title: String, summary: String) {
-    ExpressiveSegmentedRow(index = index, count = count) {
-        WelcomeIconSeat(icon)
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun WelcomeGroupedOptionRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val rowBg by animateColorAsState(
+        targetValue = if (selected) cs.primary.copy(alpha = 0.12f) else Color.Transparent,
+        animationSpec = tween(180),
+        label = "WelcomeRowBg",
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rowBg)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 58.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (icon != null) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (selected) cs.primary.copy(alpha = 0.22f) else cs.primary.copy(alpha = 0.12f),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = cs.primary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) cs.primary else cs.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(if (selected) cs.primary else cs.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = cs.onPrimary,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun WelcomeIconSeat(icon: ImageVector, highlighted: Boolean = false) {
-    val glass = LocalGlass.current
-    val shape = if (glass.isAurora && !glass.scallopedBadges) CircleShape else M3ExpressivePolygons.Cookie9Sided
-    Box(
+private fun PermissionRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    granted: Boolean?,
+    onClick: (() -> Unit)?,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
         modifier = Modifier
-            .size(42.dp)
-            .clip(shape)
-            .background(
-                if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-            ),
-        contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(21.dp),
-        )
+        SettingsIconTile(icon = icon, tint = iconTint, size = 32.dp)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = cs.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+            )
+        }
+        if (granted != null) {
+            StatusChip(granted = granted)
+        }
     }
 }
 
@@ -534,7 +688,7 @@ private fun StatusChip(granted: Boolean) {
                 )
             }
             Text(
-                if (granted) "Ready" else "Set up",
+                text = if (granted) "Ready" else "Set up",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (granted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,

@@ -52,7 +52,7 @@
 - **Bidirectional app version check:** encodes the RS Material+ version as SemVer build metadata (`1.4.0+rsm-1.0.0`) and verifies both RS Material+ peers run the same version before opening a session, while keeping compatibility with standard RustDesk desktop clients.
 
 ### Guided welcome & design customization
-- **3-step Welcome flow:** introduces the app, lets you pick your Design Engine live, and walks you through enabling the Accessibility Service (including Android 13+ Restricted Settings) and Notifications. Persisted via DataStore with splash-held startup so the welcome screen never flashes once setup is finished.
+- **3-step Welcome flow & studio showcase:** opens with an interactive obsidian studio mini-device feature tour (Share & ID, Full Control, HEVC & Direct LAN, E2E Security, and live Design System cross-morph), lets you pick your Design Engine live, and walks you through enabling the Accessibility Service (including Android 13+ Restricted Settings) and Notifications. Persisted via DataStore with splash-held startup so the welcome screen never flashes once setup is finished.
 - **Four design systems** (Settings → Appearance → Design system), ported directly from [ContactsMaterial+](https://github.com/rafyvitto/ContactsMaterialPlus):
   - **Material 3 Expressive:** solid tonal surfaces with 6-spring motion and shape-morphing controls.
   - **Aurora Expressive:** velvet aubergine surfaces, scalloped M3E badges, and luminous orchid-to-cyan gradient rims with adjustable rim glow.

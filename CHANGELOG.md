@@ -3,6 +3,16 @@
 All notable changes to RS Material+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.2-alpha] - 2026-12-30
+
+### Improved
+- **Modernized Foldate-inspired Settings (`SettingsFoldateKit.kt`, `SettingsScreen.kt`):**
+  - Ported the adaptive Foldate Settings UI kit from [LauncherMaterialPlus commit `7b34516`](https://github.com/rafyvitto/LauncherMaterialPlus/commit/7b34516ba7420e1f024575c79f2efb1de37fea5e) — uppercase section kickers, `24.dp` grouped cards, `32.dp` tinted `IconTile`s, `60.dp` inset hairlines, right-aligned live values, raised segmented pill tracks, wrap choice pills, and a luminous active-style **Hero Banner** that adapts dynamically across all 4 design systems (Material 3 Expressive, Aurora Expressive, Material 3 Frosted, and Liquid Glass).
+  - Organized Settings into a centered `720.dp` readable column with grouped **Design system**, **Theme & colors**, **RustDesk server**, **Identity & access**, **Video & performance**, and **System** cards showing live latency RTT, stream resolution/FPS, Accessibility status, and installed app version.
+- **Upgraded Welcome onboarding & studio-grade feature showcase (`WelcomeScreen.kt`, `WelcomeFeatureShowcase.kt`):**
+  - Upgraded onboarding chrome with a quiet monospace step eyebrow, animated segmented pill step progress track, centered `720.dp` column, hairline-divided bottom bar, live style Hero Banner, and grouped `24.dp` option & permission cards.
+  - Added an interactive obsidian studio feature showcase with pill tabs, Play/Pause toggle, reduced-motion support, and 5 animated mini-device renders (**Share & ID**, **Full Remote Control**, **HEVC & Direct LAN :21118**, **E2E NaCl Security & Version Match**, and **Four Design Systems** cross-morph).
+
 ## [0.1.1-alpha] - 2026-12-29
 
 ### Added
@@ -49,5 +59,6 @@ implementation of the open-source [RustDesk](https://github.com/rustdesk/rustdes
 - On Android 13+, sideloaded builds require enabling **Allow restricted settings** in App Info before turning on the Accessibility Service.
 - Both RS Material+ Android devices must run the same version (`0.1.0-alpha`) to connect.
 
+[0.1.2-alpha]: https://github.com/rafyvitto/RSMaterialPlus/releases/tag/v0.1.2-alpha
 [0.1.1-alpha]: https://github.com/rafyvitto/RSMaterialPlus/releases/tag/v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/rafyvitto/RSMaterialPlus/releases/tag/v0.1.0-alpha

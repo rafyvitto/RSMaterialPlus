@@ -12,46 +12,35 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessibilityNew
-import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Password
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WavingHand
-import androidx.compose.material.icons.outlined.Circle
-import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,16 +54,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rafyvitto.rsmaterialplus.BuildConfig
 import com.rafyvitto.rsmaterialplus.R
 import com.rafyvitto.rsmaterialplus.data.PasswordMode
 import com.rafyvitto.rsmaterialplus.data.StreamQuality
@@ -84,28 +73,21 @@ import com.rafyvitto.rsmaterialplus.ui.Route
 import com.rafyvitto.rsmaterialplus.ui.ServerTestState
 import com.rafyvitto.rsmaterialplus.ui.components.ConfirmDialog
 import com.rafyvitto.rsmaterialplus.ui.components.PageScaffold
-import com.rafyvitto.rsmaterialplus.ui.components.SectionHeader
 import com.rafyvitto.rsmaterialplus.ui.components.TextInputDialog
 import com.rafyvitto.rsmaterialplus.ui.theme.AccentColorOption
 import com.rafyvitto.rsmaterialplus.ui.theme.AuroraGlowSlider
 import com.rafyvitto.rsmaterialplus.ui.theme.ColorStyleOption
 import com.rafyvitto.rsmaterialplus.ui.theme.DarkThemeOption
 import com.rafyvitto.rsmaterialplus.ui.theme.DesignSystem
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveButtonGroupItem
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveConnectedButtonGroup
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveSegmentedColumn
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveSegmentedRow
-import com.rafyvitto.rsmaterialplus.ui.theme.ExpressiveSwitch
-import com.rafyvitto.rsmaterialplus.ui.theme.LocalGlass
 import com.rafyvitto.rsmaterialplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.rsmaterialplus.ui.theme.M3ExpressivePolygons
 import com.rafyvitto.rsmaterialplus.ui.theme.generateStyledColorScheme
 import kotlin.math.roundToInt
 
 /**
- * Settings screen modeled 1:1 on ContactsMaterialPlus's layout:
- * Appearance (Theme, 4 Design Systems, Aurora controls, Bar Shape, Accent Swatches, Palette Style),
- * RustDesk Network & Server, Security & Remote Access, Permissions, and About.
+ * Modernized Foldate-inspired Settings screen (ported from LauncherMaterialPlus commit 7b34516):
+ * adaptive grouped 24dp section cards, luminous active-style Hero Banner, tinted 32dp IconTiles,
+ * right-aligned live values, wrap choice pills, and raised segmented pill tracks.
  */
 @Composable
 fun SettingsScreen(vm: RSViewModel, onBack: () -> Unit) {
@@ -114,7 +96,14 @@ fun SettingsScreen(vm: RSViewModel, onBack: () -> Unit) {
     val a11yEnabled by vm.accessibilityEnabled.collectAsStateWithLifecycle()
     val serverTest by vm.serverTest.collectAsStateWithLifecycle()
     val theme = settings.theme
+    val cs = MaterialTheme.colorScheme
     val appName = stringResource(R.string.app_name)
+    val versionName = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull()
+            .orEmpty()
+            .ifBlank { BuildConfig.VERSION_NAME }
+    }
 
     var editIdServer by remember { mutableStateOf(false) }
     var editRelayServer by remember { mutableStateOf(false) }
@@ -124,304 +113,439 @@ fun SettingsScreen(vm: RSViewModel, onBack: () -> Unit) {
     var confirmRegenerateId by remember { mutableStateOf(false) }
 
     PageScaffold(title = "Settings", onBack = onBack) { padding ->
-        Column(
+        Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp),
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // ---- Appearance (exact ContactsMaterialPlus layout) ------------------------------
-            SectionHeader("Appearance")
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(DarkThemeOption.SYSTEM, "System", Icons.Filled.BrightnessAuto),
-                    ExpressiveButtonGroupItem(DarkThemeOption.LIGHT, "Light", Icons.Filled.LightMode),
-                    ExpressiveButtonGroupItem(DarkThemeOption.DARK, "Dark", Icons.Filled.DarkMode),
-                ),
-                selectedValue = theme.darkTheme,
-                onSelect = vm::setDarkTheme,
-                height = 48.dp,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Design system",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveSegmentedColumn {
-                DesignSystem.entries.forEachIndexed { i, system ->
-                    ExpressiveSegmentedRow(
-                        index = i,
-                        count = DesignSystem.entries.size,
-                        selected = theme.designSystem == system,
-                        onClick = { vm.setDesignSystem(system) },
-                    ) {
-                        SettingIcon(
-                            when (system) {
-                                DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
-                                DesignSystem.AURORA -> Icons.Filled.AutoAwesome
-                                DesignSystem.FROSTED -> Icons.Filled.AcUnit
-                                DesignSystem.LIQUID -> Icons.Filled.WaterDrop
-                            },
-                            highlighted = theme.designSystem == system,
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                // Signature active-style luminous Hero Banner (Foldate brandBrush pattern)
+                SettingsHeroBanner(
+                    title = theme.designSystem.label,
+                    subtitle = theme.designSystem.description,
+                    icon = designSystemIcon(theme.designSystem),
+                    brush = designSystemHeroBrush(theme.designSystem, cs),
+                    badgeText = "Active style",
+                    iconShape = designSystemHeroIconShape(theme.designSystem),
+                )
+
+                // ---- Design System -----------------------------------------------------------
+                SettingsSectionGroup(
+                    title = "Design system",
+                    footer = if (theme.designSystem == DesignSystem.AURORA) {
+                        "Aurora Expressive uses velvet aubergine surfaces with luminous orchid-to-cyan gradient rims."
+                    } else {
+                        "Applies across Share, Connect, Recent, Remote Viewer HUD, and Settings."
+                    },
+                ) {
+                    Box(modifier = Modifier.padding(16.dp)) {
+                        SettingsChoicePills(
+                            options = DesignSystem.entries,
+                            selected = theme.designSystem,
+                            label = { it.label },
+                            onPick = vm::setDesignSystem,
                         )
-                        SettingText(system.label, system.description, Modifier.weight(1f))
-                        if (theme.designSystem == system) Icon(Icons.Filled.Check, contentDescription = "Selected")
                     }
-                }
-            }
-            AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
-                Column {
-                    Spacer(Modifier.height(12.dp))
-                    ExpressiveSegmentedColumn {
-                        ExpressiveSegmentedRow(index = 0, count = 2) {
-                            Column(Modifier.fillMaxWidth()) {
+
+                    AnimatedVisibility(visible = theme.designSystem == DesignSystem.AURORA) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            SettingsRowDivider(inset = 16.dp)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text("Aurora rim glow", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "${(theme.auroraRimGlow * 100f).roundToInt()}%",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.tertiary,
+                                        text = "Aurora rim glow",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = "${(theme.auroraRimGlow * 100f).roundToInt()}%",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = cs.tertiary,
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
-                                Spacer(Modifier.height(6.dp))
                                 AuroraGlowSlider(
                                     value = theme.auroraRimGlow,
                                     onValueChange = vm::setAuroraRimGlow,
                                 )
                             }
+                            SettingsRowDivider(inset = 60.dp)
+                            SettingsToggleRow(
+                                title = "Scalloped badges",
+                                subtitle = "Cookie-shaped icon medallions instead of circles",
+                                icon = Icons.Filled.AutoAwesome,
+                                iconTint = cs.tertiary,
+                                checked = theme.scallopedBadges,
+                                onCheckedChange = vm::setScallopedBadges,
+                            )
                         }
-                        ExpressiveSegmentedRow(
-                            index = 1,
-                            count = 2,
-                            onClick = { vm.setScallopedBadges(!theme.scallopedBadges) },
-                            contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    }
+                }
+
+                // ---- Theme & Colors ----------------------------------------------------------
+                SettingsSectionGroup(title = "Theme & colors") {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            SettingIcon(Icons.Filled.AutoAwesome, highlighted = theme.scallopedBadges)
-                            SettingText("Scalloped badges", "Cookie-shaped icon seats instead of circles", Modifier.weight(1f))
-                            ExpressiveSwitch(checked = theme.scallopedBadges, onCheckedChange = vm::setScallopedBadges)
+                            Text("Color mode", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = when (theme.darkTheme) {
+                                    DarkThemeOption.SYSTEM -> "Follow system"
+                                    DarkThemeOption.LIGHT -> "Light"
+                                    DarkThemeOption.DARK -> "Dark"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                        }
+                        SettingsSegmentedTrack(
+                            options = listOf(DarkThemeOption.SYSTEM, DarkThemeOption.LIGHT, DarkThemeOption.DARK),
+                            selected = theme.darkTheme,
+                            label = {
+                                when (it) {
+                                    DarkThemeOption.SYSTEM -> "System"
+                                    DarkThemeOption.LIGHT -> "Light"
+                                    DarkThemeOption.DARK -> "Dark"
+                                }
+                            },
+                            onPick = vm::setDarkTheme,
+                        )
+                    }
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Navigation bar shape", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = if (settings.squareBars) "Squared" else "Rounded",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                        }
+                        SettingsSegmentedTrack(
+                            options = listOf(false, true),
+                            selected = settings.squareBars,
+                            label = { if (it) "Squared" else "Rounded" },
+                            onPick = vm::setSquareBars,
+                        )
+                    }
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Accent color", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = theme.accent.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = cs.primary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(vertical = 2.dp),
+                        ) {
+                            AccentColorOption.entries.forEach { option ->
+                                AccentSwatch(option, selected = theme.accent == option) { vm.setAccent(option) }
+                            }
                         }
                     }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Navigation bar shape",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(false, "Rounded", Icons.Outlined.Circle),
-                    ExpressiveButtonGroupItem(true, "Squared", Icons.Outlined.CropSquare),
-                ),
-                selectedValue = settings.squareBars,
-                onSelect = vm::setSquareBars,
-                height = 48.dp,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Accent color",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            ) {
-                AccentColorOption.entries.forEach { option ->
-                    AccentSwatch(option, selected = theme.accent == option) { vm.setAccent(option) }
-                }
-            }
-            Text(
-                theme.accent.label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            ExpressiveSegmentedColumn {
-                ColorStyleOption.entries.forEachIndexed { i, style ->
-                    ExpressiveSegmentedRow(
-                        index = i,
-                        count = ColorStyleOption.entries.size,
-                        selected = theme.colorStyle == style,
-                        onClick = { vm.setColorStyle(style) },
+
+                    SettingsRowDivider(inset = 16.dp)
+
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        StylePreview(style)
-                        SettingText(style.label, style.description, Modifier.weight(1f))
-                        if (theme.colorStyle == style) Icon(Icons.Filled.Check, contentDescription = "Selected")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Palette style", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(
+                                    text = theme.colorStyle.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurfaceVariant,
+                                )
+                            }
+                            StylePreview(theme.colorStyle)
+                        }
+                        SettingsChoicePills(
+                            options = ColorStyleOption.entries,
+                            selected = theme.colorStyle,
+                            label = { it.label },
+                            onPick = vm::setColorStyle,
+                        )
                     }
                 }
-            }
 
-            // ---- RustDesk Server -------------------------------------------------------------
-            SectionHeader("RustDesk server")
-            ExpressiveConnectedButtonGroup(
-                items = listOf(
-                    ExpressiveButtonGroupItem(false, "Public", Icons.Filled.Cloud),
-                    ExpressiveButtonGroupItem(true, "Self-hosted", Icons.Filled.Dns),
-                ),
-                selectedValue = settings.server.useCustomServer,
-                onSelect = { custom -> vm.updateServerConfig { it.copy(useCustomServer = custom) } },
-                height = 48.dp,
-            )
-            Spacer(Modifier.height(12.dp))
-            ExpressiveSegmentedColumn {
-                val custom = settings.server.useCustomServer
-                val rowCount = if (custom) 4 else 2
-                if (custom) {
-                    NavRow(
-                        0, rowCount, Icons.Filled.Dns, "ID server (hbbs)",
-                        settings.server.customIdServer.ifBlank { "Not set (e.g. rustdesk.example.com:21116)" },
-                    ) { editIdServer = true }
-                    NavRow(
-                        1, rowCount, Icons.Filled.Router, "Relay server (hbbr)",
-                        settings.server.customRelayServer.ifBlank { "Auto from ID server (port 21117)" },
-                    ) { editRelayServer = true }
-                    NavRow(
-                        2, rowCount, Icons.Filled.Key, "Server public key",
-                        if (settings.server.customPublicKey.isBlank()) "None (key-less server)" else "Configured (${settings.server.customPublicKey.take(12)}...)",
-                    ) { editPublicKey = true }
-                } else {
-                    NavRow(
-                        0, rowCount, Icons.Filled.Cloud, "Default RustDesk server",
-                        "${RustDeskConfig.DEFAULT_ID_SERVER}:${RustDeskConfig.DEFAULT_RENDEZVOUS_PORT}",
-                    ) { vm.testServerConnection() }
-                }
-                val testSummary = when (val st = serverTest) {
-                    ServerTestState.Idle -> "Check connectivity to ${settings.server.effectiveIdServer}"
-                    ServerTestState.Testing -> "Testing server..."
-                    is ServerTestState.Success -> "Reachable (${st.latencyMs} ms)"
-                    is ServerTestState.Failed -> "Failed: ${st.message}"
-                }
-                NavRow(
-                    rowCount - 1, rowCount, Icons.Filled.NetworkCheck, "Test server connection",
-                    testSummary,
-                ) { vm.testServerConnection() }
-            }
-
-            // ---- Security & Remote Access ----------------------------------------------------
-            SectionHeader("Security & remote access")
-            ExpressiveSegmentedColumn {
-                NavRow(
-                    0, 8, Icons.Filled.Smartphone, "Device name",
-                    settings.deviceName,
-                ) { editDeviceName = true }
-                NavRow(
-                    1, 8, Icons.Filled.Badge, "Device ID",
-                    "${RustDeskConfig.formatIdForDisplay(settings.deviceId)} · Tap to regenerate",
-                ) { confirmRegenerateId = true }
-                NavRow(
-                    2, 8, Icons.Filled.Password, "Permanent password",
-                    if (settings.permanentPassword.isBlank()) "Not set" else "Configured (tap to change)",
-                ) { editPermanentPwd = true }
-                ToggleRow(
-                    3, 8, Icons.Filled.VerifiedUser, "Auto-accept valid password",
-                    "Connect immediately when the remote agent enters the right password",
-                    settings.autoAcceptWithPassword,
-                    vm::setAutoAcceptWithPassword,
-                )
-                ToggleRow(
-                    4, 8, Icons.Filled.Security, "Always prompt before control",
-                    "Show an on-screen Allow / Decline prompt even when password matches",
-                    settings.requireConfirmationPrompt,
-                    vm::setRequireConfirmationPrompt,
-                )
-                ToggleRow(
-                    5, 8, Icons.Filled.HighQuality, "Prefer HEVC (H.265) hardware video",
-                    "~40% sharper UI text at the same bitrate; falls back to H.264 automatically",
-                    settings.preferHevc,
-                    vm::setPreferHevc,
-                )
-                ToggleRow(
-                    6, 8, Icons.Filled.Router, "Direct LAN fast mode (port 21118)",
-                    "Allow direct Wi-Fi/LAN IP connections with sub-20ms latency and no relay cap",
-                    settings.directLanEnabled,
-                    vm::setDirectLanEnabled,
-                )
-                ToggleRow(
-                    7, 8, Icons.Filled.Visibility, "Keep screen awake",
-                    "Prevent screen sleep while controlling a remote device",
-                    settings.keepScreenAwake,
-                    vm::setKeepScreenAwake,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Password mode",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveSegmentedColumn {
-                PasswordMode.entries.forEachIndexed { i, mode ->
-                    ExpressiveSegmentedRow(
-                        index = i,
-                        count = PasswordMode.entries.size,
-                        selected = settings.passwordMode == mode,
-                        onClick = { vm.setPasswordMode(mode) },
-                    ) {
-                        SettingIcon(Icons.Filled.Lock, highlighted = settings.passwordMode == mode)
-                        SettingText(mode.label, mode.description, Modifier.weight(1f))
-                        if (settings.passwordMode == mode) Icon(Icons.Filled.Check, contentDescription = "Selected")
+                // ---- RustDesk Server ---------------------------------------------------------
+                SettingsSectionGroup(
+                    title = "RustDesk server",
+                    footer = "Public uses rs-ny.rustdesk.com. Self-hosted lets you point at your own hbbs/hbbr relay and Ed25519 key.",
+                ) {
+                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                        SettingsSegmentedTrack(
+                            options = listOf(false, true),
+                            selected = settings.server.useCustomServer,
+                            label = { if (it) "Self-hosted" else "Public" },
+                            onPick = { custom -> vm.updateServerConfig { it.copy(useCustomServer = custom) } },
+                        )
                     }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Screen sharing quality",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
-            )
-            ExpressiveConnectedButtonGroup(
-                items = StreamQuality.entries.map { q ->
-                    ExpressiveButtonGroupItem(q, q.label, Icons.Filled.HighQuality)
-                },
-                selectedValue = settings.streamQuality,
-                onSelect = vm::setStreamQuality,
-                height = 48.dp,
-            )
 
-            // ---- Permissions & Setup ---------------------------------------------------------
-            SectionHeader("Permissions & setup")
-            ExpressiveSegmentedColumn {
-                NavRow(
-                    0, 2, Icons.Filled.AccessibilityNew, "Full remote control service",
-                    if (a11yEnabled) "Enabled — remote agents can tap, swipe & type"
-                    else "Disabled — tap to open Android Accessibility settings",
-                ) {
-                    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                }
-                NavRow(
-                    1, 2, Icons.Filled.WavingHand, "Re-open welcome guide",
-                    "Walk through design engine and permission setup again",
-                ) {
-                    vm.navigate(Route.Welcome)
-                }
-            }
+                    SettingsRowDivider(inset = 16.dp)
 
-            // ---- About -----------------------------------------------------------------------
-            SectionHeader("About")
-            ExpressiveSegmentedColumn {
-                NavRow(
-                    0, 1, Icons.Filled.Info, "About $appName",
-                    "RustDesk protocol details, credits & open-source licenses",
-                ) {
-                    vm.navigate(Route.About)
+                    if (settings.server.useCustomServer) {
+                        SettingsMenuRow(
+                            title = "ID server (hbbs)",
+                            icon = Icons.Filled.Dns,
+                            value = settings.server.customIdServer.ifBlank { "Not set" },
+                            iconTint = cs.primary,
+                            onClick = { editIdServer = true },
+                        )
+                        SettingsRowDivider()
+                        SettingsMenuRow(
+                            title = "Relay server (hbbr)",
+                            icon = Icons.Filled.Router,
+                            value = settings.server.customRelayServer.ifBlank { "Auto :21117" },
+                            iconTint = cs.secondary,
+                            onClick = { editRelayServer = true },
+                        )
+                        SettingsRowDivider()
+                        SettingsMenuRow(
+                            title = "Server public key",
+                            icon = Icons.Filled.Key,
+                            value = if (settings.server.customPublicKey.isBlank()) "None" else "Set",
+                            iconTint = cs.tertiary,
+                            onClick = { editPublicKey = true },
+                        )
+                    } else {
+                        SettingsMenuRow(
+                            title = "Default server",
+                            icon = Icons.Filled.Cloud,
+                            value = "${RustDeskConfig.DEFAULT_ID_SERVER}:${RustDeskConfig.DEFAULT_RENDEZVOUS_PORT}",
+                            iconTint = cs.primary,
+                            onClick = { vm.testServerConnection() },
+                        )
+                    }
+
+                    SettingsRowDivider()
+
+                    val testValue = when (val st = serverTest) {
+                        ServerTestState.Idle -> "Check"
+                        ServerTestState.Testing -> "Testing…"
+                        is ServerTestState.Success -> "${st.latencyMs} ms"
+                        is ServerTestState.Failed -> "Failed"
+                    }
+                    val testSubtitle = when (val st = serverTest) {
+                        ServerTestState.Idle -> "Verify reachability to ${settings.server.effectiveIdServer}"
+                        ServerTestState.Testing -> "Contacting ${settings.server.effectiveIdServer}…"
+                        is ServerTestState.Success -> "Server reachable (${st.latencyMs} ms RTT)"
+                        is ServerTestState.Failed -> st.message
+                    }
+                    SettingsMenuRow(
+                        title = "Test server connection",
+                        subtitle = testSubtitle,
+                        icon = Icons.Filled.NetworkCheck,
+                        value = testValue,
+                        iconTint = cs.tertiary,
+                        onClick = { vm.testServerConnection() },
+                    )
+                }
+
+                // ---- Identity & Access Control -----------------------------------------------
+                SettingsSectionGroup(title = "Identity & access") {
+                    SettingsMenuRow(
+                        title = "Device name",
+                        icon = Icons.Filled.Smartphone,
+                        value = settings.deviceName,
+                        iconTint = cs.primary,
+                        onClick = { editDeviceName = true },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "Device ID",
+                        subtitle = "Tap to generate a new 9-digit RustDesk ID",
+                        icon = Icons.Filled.Badge,
+                        value = RustDeskConfig.formatIdForDisplay(settings.deviceId),
+                        iconTint = cs.secondary,
+                        onClick = { confirmRegenerateId = true },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "Permanent password",
+                        icon = Icons.Filled.Password,
+                        value = if (settings.permanentPassword.isBlank()) "Not set" else "Configured",
+                        iconTint = cs.tertiary,
+                        onClick = { editPermanentPwd = true },
+                    )
+                    SettingsRowDivider(inset = 16.dp)
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("Password mode", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        SettingsSegmentedTrack(
+                            options = PasswordMode.entries,
+                            selected = settings.passwordMode,
+                            label = { it.label },
+                            onPick = vm::setPasswordMode,
+                        )
+                        Text(
+                            text = settings.passwordMode.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+                    SettingsRowDivider(inset = 60.dp)
+                    SettingsToggleRow(
+                        title = "Auto-accept valid password",
+                        subtitle = "Connect immediately when the remote agent enters the right password",
+                        icon = Icons.Filled.VerifiedUser,
+                        iconTint = cs.primary,
+                        checked = settings.autoAcceptWithPassword,
+                        onCheckedChange = vm::setAutoAcceptWithPassword,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Always prompt before control",
+                        subtitle = "Show an on-screen Allow / Decline prompt even when password matches",
+                        icon = Icons.Filled.Security,
+                        iconTint = cs.secondary,
+                        checked = settings.requireConfirmationPrompt,
+                        onCheckedChange = vm::setRequireConfirmationPrompt,
+                    )
+                }
+
+                // ---- Video & Performance -----------------------------------------------------
+                SettingsSectionGroup(title = "Video & performance") {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Stream quality", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = "${settings.streamQuality.maxWidth}p · ${settings.streamQuality.fps} fps",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontFamily = FontFamily.Monospace,
+                                color = cs.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        SettingsChoicePills(
+                            options = StreamQuality.entries,
+                            selected = settings.streamQuality,
+                            label = { it.label },
+                            onPick = vm::setStreamQuality,
+                        )
+                    }
+                    SettingsRowDivider(inset = 60.dp)
+                    SettingsToggleRow(
+                        title = "Prefer HEVC (H.265) hardware video",
+                        subtitle = "~40% sharper UI text at the same bitrate; falls back to H.264 automatically",
+                        icon = Icons.Filled.HighQuality,
+                        iconTint = cs.primary,
+                        checked = settings.preferHevc,
+                        onCheckedChange = vm::setPreferHevc,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Direct LAN fast mode (port 21118)",
+                        subtitle = "Allow direct Wi-Fi/LAN IP connections with sub-20ms latency and no relay cap",
+                        icon = Icons.Filled.Router,
+                        iconTint = cs.tertiary,
+                        checked = settings.directLanEnabled,
+                        onCheckedChange = vm::setDirectLanEnabled,
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        title = "Keep screen awake",
+                        subtitle = "Prevent screen sleep while controlling a remote device",
+                        icon = Icons.Filled.Visibility,
+                        iconTint = cs.secondary,
+                        checked = settings.keepScreenAwake,
+                        onCheckedChange = vm::setKeepScreenAwake,
+                    )
+                }
+
+                // ---- Permissions & System ----------------------------------------------------
+                SettingsSectionGroup(title = "System") {
+                    SettingsMenuRow(
+                        title = "Remote control service",
+                        subtitle = if (a11yEnabled) "Agents can tap, swipe & type during active sessions"
+                        else "Tap to open Android Accessibility settings",
+                        icon = Icons.Filled.AccessibilityNew,
+                        value = if (a11yEnabled) "Active" else "Off",
+                        iconTint = if (a11yEnabled) cs.primary else cs.onSurfaceVariant,
+                        onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "Welcome guide",
+                        subtitle = "Replay the studio feature tour and permission setup",
+                        icon = Icons.Filled.WavingHand,
+                        value = "Tour",
+                        iconTint = cs.tertiary,
+                        onClick = { vm.navigate(Route.Welcome) },
+                    )
+                    SettingsRowDivider()
+                    SettingsMenuRow(
+                        title = "About $appName",
+                        subtitle = "Updates, Ko-fi support & open-source licenses",
+                        icon = Icons.Filled.Info,
+                        value = "v$versionName",
+                        iconTint = cs.primary,
+                        onClick = { vm.navigate(Route.About) },
+                    )
                 }
             }
         }
@@ -489,80 +613,6 @@ fun SettingsScreen(vm: RSViewModel, onBack: () -> Unit) {
             onConfirm = vm::regenerateDeviceId,
             onDismiss = { confirmRegenerateId = false },
         )
-    }
-}
-
-@Composable
-private fun SettingIcon(icon: ImageVector, highlighted: Boolean = false) {
-    val glass = LocalGlass.current
-    val shape = if (glass.isAurora && !glass.scallopedBadges) CircleShape else M3ExpressivePolygons.Cookie9Sided
-    val container = when {
-        glass.isAurora && highlighted -> MaterialTheme.colorScheme.surfaceContainerHighest
-        glass.isAurora -> MaterialTheme.colorScheme.primaryContainer
-        highlighted -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.primaryContainer
-    }
-    val tint = when {
-        glass.isAurora && highlighted -> MaterialTheme.colorScheme.tertiary
-        glass.isAurora -> MaterialTheme.colorScheme.primary
-        highlighted -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-private fun SettingText(title: String, summary: String?, modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = 14.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (!summary.isNullOrBlank()) {
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    index: Int,
-    count: Int,
-    icon: ImageVector,
-    title: String,
-    summary: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    ExpressiveSegmentedRow(
-        index = index,
-        count = count,
-        onClick = { onChange(!checked) },
-        contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-    ) {
-        SettingIcon(icon)
-        SettingText(title, summary, Modifier.weight(1f))
-        ExpressiveSwitch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun NavRow(index: Int, count: Int, icon: ImageVector, title: String, summary: String?, onClick: () -> Unit) {
-    ExpressiveSegmentedRow(index = index, count = count, onClick = onClick) {
-        SettingIcon(icon)
-        SettingText(title, summary, Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
