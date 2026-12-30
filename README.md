@@ -64,7 +64,7 @@
 - **Appearance:** theme, design system, Aurora rim glow & scalloped badges, bar shape, accent color, and color style.
 - **RustDesk server:** switch between public RustDesk (`rs-ny.rustdesk.com`) and custom self-hosted `hbbs` ID server, `hbbr` relay server, and public key, with a built-in latency test.
 - **Security & remote access:** device name, 9-digit ID regeneration, password mode (One-time / Permanent / Both), permanent password, auto-accept & confirmation prompt toggles, HEVC (H.265) toggle, Direct LAN (`:21118`) toggle, stream quality preset, and keep-screen-awake.
-- **About:** app info, **Support me on Ko-fi** card, and open-source foundation links.
+- **About:** app info, **GitHub in-app updater** (proactive 12-hour release checks, live APK download progress, package verification, and `PackageInstaller` self-updates), **Support me on Ko-fi** card, and open-source foundation links.
 
 ## Requirements
 
@@ -74,7 +74,7 @@
 
 ## Install
 
-Download the signed APK from the [Releases](https://github.com/rafyvitto/RSMaterialPlus/releases) page (or build from source below) and install it on both Android devices.
+Download the signed APK from the [Releases](https://github.com/rafyvitto/RSMaterialPlus/releases) page (or build from source below) and install it on both Android devices. Once installed, RS Material+ checks GitHub Releases automatically every 12 hours and can download and install future updates directly in-app (or manually from **Settings → About**).
 
 ## Build from source
 

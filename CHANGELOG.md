@@ -3,6 +3,15 @@
 All notable changes to RS Material+ are listed here. Versions follow the app's `versionName`;
 alpha builds are published as GitHub pre-releases.
 
+## [0.1.1-alpha] - 2026-12-29
+
+### Added
+- **GitHub in-app updater** (ported from [LauncherMaterialPlus commit `1b47625`](https://github.com/rafyvitto/LauncherMaterialPlus/commit/1b47625d179b95ef8a28ed87615ac853fde60cf3)):
+  - **Proactive update dialog (`GitHubUpdateDialog.kt`, `RSApp.kt`):** automatically checks `rafyvitto/RSMaterialPlus` GitHub Releases (including `-alpha` pre-releases) at most once every 12 hours after onboarding completes (paused during active remote viewer sessions) and presents a Material 3 Expressive dialog with formatted release notes, **Update now**, **Later** (dismisses for the session), **Skip version** (persisted), and a manual browser download fallback.
+  - **Live in-app APK download & install (`InAppApkInstaller.kt`, `GitHubUpdateChecker.kt`, `AndroidManifest.xml`):** streams release APKs into `cacheDir/updates/` with live progress and cancellation, verifies the archive's `packageName` matches `com.rafyvitto.rsmaterialplus` before installing, guides users through the one-time Android **Install unknown apps** permission with automatic install resume on return, and installs via Android's `PackageInstaller` session API (with Android 12+ `USER_ACTION_NOT_REQUIRED` self-update support and a `FileProvider` fallback).
+  - **Settings → About update card (`AboutScreen.kt`):** checks for updates on open (reusing the session cache), shows release notes, and shares the same live download/permission/install controls with **Recheck** and **Release page** actions.
+- **Unit tests (`GitHubUpdateCheckerTest.kt`):** added 9 tests covering SemVer & `-alpha` pre-release ordering, `RSMaterialPlus` APK asset selection and HTTPS validation, draft filtering, 12-hour auto-check throttling & clock skew, skip/dismiss dialog visibility, APK filename sanitization, download progress math, and release-note cleanup (**18 unit tests passing**).
+
 ## [0.1.0-alpha] - 2026-12-28
 
 First public alpha. RS Material+ combines the Material 3 Expressive multi-engine UI from
@@ -40,4 +49,5 @@ implementation of the open-source [RustDesk](https://github.com/rustdesk/rustdes
 - On Android 13+, sideloaded builds require enabling **Allow restricted settings** in App Info before turning on the Accessibility Service.
 - Both RS Material+ Android devices must run the same version (`0.1.0-alpha`) to connect.
 
+[0.1.1-alpha]: https://github.com/rafyvitto/RSMaterialPlus/releases/tag/v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/rafyvitto/RSMaterialPlus/releases/tag/v0.1.0-alpha

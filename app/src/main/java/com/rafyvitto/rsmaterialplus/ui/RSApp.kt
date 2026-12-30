@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafyvitto.rsmaterialplus.ui.home.HomeScreen
 import com.rafyvitto.rsmaterialplus.ui.settings.AboutScreen
+import com.rafyvitto.rsmaterialplus.ui.settings.GitHubUpdateDialogHost
 import com.rafyvitto.rsmaterialplus.ui.settings.SettingsScreen
 import com.rafyvitto.rsmaterialplus.ui.theme.AuroraBackdrop
 import com.rafyvitto.rsmaterialplus.ui.theme.HueBlurBackground
@@ -151,6 +152,11 @@ fun RSApp(vm: RSViewModel) {
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
                         .padding(bottom = if (activeRoute == Route.Home && glass.floatingChrome) 96.dp else 16.dp),
+                )
+
+                // Proactive GitHub in-app update dialog (throttled to 12h, paused during Welcome and active remote sessions)
+                GitHubUpdateDialogHost(
+                    enabled = settings.welcomeCompleted && activeRoute != Route.Viewer,
                 )
             }
         }
